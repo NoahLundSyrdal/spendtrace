@@ -1,0 +1,57 @@
+"""The one shape every log is converted to: a session is an ordered list of model calls."""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import asdict, dataclass, field
+
+WRITE, RUN, READ, OTHER = "write", "run", "read", "other"
+
+
+def digest(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()[:16]
+
+
+@dataclass
+class Action:
+    kind: str  # write | run | read | other
+    target: str = ""  # file path, or the tool name for run/other
+    digest: str = ""  # hash of the content written or the command run
+
+
+@dataclass
+class Step:
+    index: int
+    t: float = 0.0
+    agent: str = "main"
+    model: str = ""
+    in_tokens: int = 0
+    out_tokens: int = 0
+    cache_read_tokens: int = 0
+    cache_write_tokens: int = 0
+    usd: float | None = None  # None: no price known, only tokens are reported
+    actions: list[Action] = field(default_factory=list)
+    done: bool = False  # the log says the task was finished at this step
+
+    def to_json(self) -> str:
+        return json.dumps(asdict(self), separators=(",", ":"))
+
+    @staticmethod
+    def from_dict(d: dict) -> "Step":
+        d = dict(d)
+        d["actions"] = [Action(**a) for a in d.get("actions", [])]
+        return Step(**d)
+
+
+@dataclass
+class Session:
+    name: str
+    steps: list[Step]
+
+    @property
+    def usd(self) -> float:
+        return sum(s.usd or 0.0 for s in self.steps)
+
+    @property
+    def priced(self) -> bool:
+        return all(s.usd is not None for s in self.steps)
