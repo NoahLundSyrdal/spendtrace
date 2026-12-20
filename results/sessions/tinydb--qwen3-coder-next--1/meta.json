@@ -1,0 +1,8 @@
+{
+ "session": "tinydb--qwen3-coder-next--1",
+ "task": "tinydb",
+ "model": "qwen.qwen3-coder-next",
+ "steps": 100,
+ "usd": 1.7596487000000007,
+ "ended": "max_steps"
+}

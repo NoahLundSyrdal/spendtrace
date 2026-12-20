@@ -1,0 +1,8 @@
+{
+ "session": "simpy--gpt-oss-120b-1-0--1",
+ "task": "simpy",
+ "model": "openai.gpt-oss-120b-1:0",
+ "steps": 19,
+ "usd": 0.036498300000000004,
+ "ended": "stopped"
+}

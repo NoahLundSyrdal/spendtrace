@@ -1,0 +1,8 @@
+{
+ "session": "cachetools--gpt-oss-120b-1-0--0",
+ "task": "cachetools",
+ "model": "openai.gpt-oss-120b-1:0",
+ "steps": 100,
+ "usd": 0.54748395,
+ "ended": "max_steps"
+}

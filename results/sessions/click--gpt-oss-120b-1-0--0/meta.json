@@ -1,0 +1,8 @@
+{
+ "session": "click--gpt-oss-120b-1-0--0",
+ "task": "click",
+ "model": "openai.gpt-oss-120b-1:0",
+ "steps": 100,
+ "usd": 0.7468764000000002,
+ "ended": "stopped"
+}

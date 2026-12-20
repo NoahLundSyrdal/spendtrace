@@ -1,0 +1,8 @@
+{
+ "session": "click--glm-4.7--0",
+ "task": "click",
+ "model": "zai.glm-4.7",
+ "steps": 92,
+ "usd": 2.014298,
+ "ended": "session_limit"
+}

@@ -1,0 +1,8 @@
+{
+ "session": "cachetools--qwen3-coder-next--0",
+ "task": "cachetools",
+ "model": "qwen.qwen3-coder-next",
+ "steps": 93,
+ "usd": 2.0191350000000003,
+ "ended": "session_limit"
+}

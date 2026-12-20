@@ -1,0 +1,8 @@
+{
+ "session": "click--kimi-k2.5--0",
+ "task": "click",
+ "model": "moonshotai.kimi-k2.5",
+ "steps": 59,
+ "usd": 2.0430366,
+ "ended": "session_limit"
+}

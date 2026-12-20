@@ -1,0 +1,8 @@
+{
+ "session": "marshmallow--gpt-oss-120b-1-0--0",
+ "task": "marshmallow",
+ "model": "openai.gpt-oss-120b-1:0",
+ "steps": 44,
+ "usd": 0.13492754999999998,
+ "ended": "stopped"
+}

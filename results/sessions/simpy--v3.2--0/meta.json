@@ -1,0 +1,8 @@
+{
+ "session": "simpy--v3.2--0",
+ "task": "simpy",
+ "model": "deepseek.v3.2",
+ "steps": 75,
+ "usd": 1.1569334099999997,
+ "ended": "stopped"
+}

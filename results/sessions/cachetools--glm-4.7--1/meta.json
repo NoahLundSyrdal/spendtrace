@@ -1,0 +1,8 @@
+{
+ "session": "cachetools--glm-4.7--1",
+ "task": "cachetools",
+ "model": "zai.glm-4.7",
+ "steps": 100,
+ "usd": 1.6764549999999998,
+ "ended": "max_steps"
+}

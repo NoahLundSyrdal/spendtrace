@@ -1,0 +1,8 @@
+{
+ "session": "simpy--mistral-large-3-675b-instruct--0",
+ "task": "simpy",
+ "model": "mistral.mistral-large-3-675b-instruct",
+ "steps": 84,
+ "usd": 2.0435315000000007,
+ "ended": "session_limit"
+}

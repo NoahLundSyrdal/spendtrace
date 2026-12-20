@@ -1,0 +1,8 @@
+{
+ "session": "marshmallow--mistral-large-3-675b-instruct--0",
+ "task": "marshmallow",
+ "model": "mistral.mistral-large-3-675b-instruct",
+ "steps": 22,
+ "usd": 0.254803,
+ "ended": "stopped"
+}

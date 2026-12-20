@@ -47,6 +47,7 @@ class Step:
 class Session:
     name: str
     steps: list[Step]
+    path: object = None  # where it was read from
 
     @property
     def usd(self) -> float:

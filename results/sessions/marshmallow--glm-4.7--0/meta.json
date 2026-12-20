@@ -1,0 +1,8 @@
+{
+ "session": "marshmallow--glm-4.7--0",
+ "task": "marshmallow",
+ "model": "zai.glm-4.7",
+ "steps": 91,
+ "usd": 2.001136999999999,
+ "ended": "session_limit"
+}

@@ -1,0 +1,8 @@
+{
+ "session": "sqlparse--qwen3-coder-next--0",
+ "task": "sqlparse",
+ "model": "qwen.qwen3-coder-next",
+ "steps": 100,
+ "usd": 1.7631440000000005,
+ "ended": "max_steps"
+}

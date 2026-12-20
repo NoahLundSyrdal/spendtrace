@@ -1,0 +1,8 @@
+{
+ "session": "marshmallow--qwen3-coder-next--0",
+ "task": "marshmallow",
+ "model": "qwen.qwen3-coder-next",
+ "steps": 94,
+ "usd": 2.0161792,
+ "ended": "session_limit"
+}
