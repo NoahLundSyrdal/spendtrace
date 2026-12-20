@@ -2,12 +2,22 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
-from . import detect, guard, html, outcomes, prices, readers, report
+from . import __version__, detect, guard, html, outcomes, prices, readers, report
 from .model import Session
+
+
+def default_dirs() -> list[Path]:
+    """Where Claude Code and Codex keep their session logs on this machine."""
+    home = Path.home()
+    dirs = [Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude") / "projects",
+            Path(os.environ.get("CODEX_HOME") or home / ".codex") / "sessions"]
+    return [d for d in dirs if d.is_dir()]
 
 
 def _load(args) -> list[Session]:
@@ -17,11 +27,14 @@ def _load(args) -> list[Session]:
     for a in args.logs:
         p = Path(a)
         found += [(f, False) for f in sorted(p.rglob("*.jsonl"))] if p.is_dir() else [(p, True)]
+    days = getattr(args, "days", None)
+    if days:
+        found = [(f, explicit) for f, explicit in found if explicit or f.stat().st_mtime >= time.time() - days * 86400]
     sessions = []
     for path, explicit in found:
         try:
             fmt = args.format or readers.sniff(path)
-        except ValueError:
+        except (ValueError, OSError):  # not a log, or not JSON at all
             if explicit:
                 raise
             continue
@@ -38,11 +51,19 @@ def _load(args) -> list[Session]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="spendtrace", description="Find agent spend that bought nothing.")
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0] not in ("report", "replay", "convert", "-h", "--help", "--version"):
+        argv.insert(0, "report")  # `spendtrace` and `spendtrace --html out.html` mean `spendtrace report ...`
+    ap = argparse.ArgumentParser(prog="spendtrace", description="Find AI coding agent spend that bought nothing. "
+                                 "With no arguments, reports on this machine's Claude Code and Codex sessions.")
+    ap.add_argument("--version", action="version", version=__version__)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("report", "replay", "convert"):
-        p = sub.add_parser(name)
-        p.add_argument("logs", nargs="+", help="log files, or directories searched for *.jsonl")
+    for name, text in (("report", "what was spent and what it bought (the default)"),
+                       ("replay", "what stopping idle sessions early would have saved"),
+                       ("convert", "rewrite logs in spendtrace's own step format")):
+        p = sub.add_parser(name, help=text)
+        p.add_argument("logs", nargs="*" if name != "convert" else "+",
+                       help="log files, or directories searched for *.jsonl (default: Claude Code and Codex sessions)")
         p.add_argument("--format", choices=sorted(readers.READERS))
         p.add_argument("--prices", help="JSON file of USD per million tokens by model")
         p.add_argument("--ledger", help="rounds format: JSONL of priced calls (t, model, in, out, usd)")
@@ -51,9 +72,12 @@ def main(argv: list[str] | None = None) -> int:
         p = sub.choices[name]
         p.add_argument("--outcomes", nargs="+", help="outcome files, or directories searched for outcomes.json*")
         p.add_argument("--json", action="store_true", help="print JSON instead of Markdown")
+        p.add_argument("--days", type=int, help="only logs changed in the last N days "
+                       "(default: 30 when no logs are named, otherwise all)")
     rp = sub.choices["report"]
     rp.add_argument("--pass-score", type=float, default=1.0, help="a session passes at this score (default 1.0)")
     rp.add_argument("--html", help="also write a self-contained HTML report to this file")
+    rp.add_argument("--top", type=int, default=15, help="sessions to list and detail, largest first (0: all)")
     rp.add_argument("--min-dead-end", type=int, default=5)
     rp.add_argument("--min-loop", type=int, default=3)
     rp.add_argument("--min-stall", type=int, default=10)
@@ -63,9 +87,18 @@ def main(argv: list[str] | None = None) -> int:
     sub.choices["convert"].add_argument("--out", required=True, help="directory for <session>.steps.jsonl files")
     args = ap.parse_args(argv)
 
+    if not args.logs:
+        args.logs = [str(d) for d in default_dirs()]
+        if not args.logs:
+            print("No Claude Code (~/.claude/projects) or Codex (~/.codex/sessions) logs on this machine.\n"
+                  "Name a log file or folder: spendtrace report path/to/logs", file=sys.stderr)
+            return 1
+        args.days = args.days if args.days is not None else 30
+        print(f"Reading {' and '.join(args.logs)}, last {args.days} days.", file=sys.stderr)
     sessions = _load(args)
     if not sessions:
-        print("no model calls found", file=sys.stderr)
+        print("No model calls found in " + ", ".join(args.logs) + (f" in the last {args.days} days (try --days 365)" if args.days else ""),
+              file=sys.stderr)
         return 1
     if args.cmd == "convert":
         out = Path(args.out)
@@ -97,7 +130,9 @@ def main(argv: list[str] | None = None) -> int:
         Path(args.html).write_text(html.render(summaries))
     for s in summaries:
         del s["timeline"]
-    print(json.dumps(summaries, indent=2) if args.json else report.markdown(summaries))
+    print(json.dumps(summaries, indent=2) if args.json else report.markdown(summaries, args.top))
+    if args.html:
+        print(f"Wrote {args.html}", file=sys.stderr)
     return 0
 
 

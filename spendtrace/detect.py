@@ -113,6 +113,7 @@ def profile(session: Session, price_table: dict) -> dict:
         "agents": len({s.agent for s in steps}),
         "usd": total,
         "priced": session.priced,
+        "unpriced_models": sorted({s.model or "unnamed model" for s in steps if s.usd is None}),
         "in_tokens": sum(s.in_tokens for s in steps),
         "out_tokens": sum(s.out_tokens for s in steps),
         "cache_read_tokens": sum(s.cache_read_tokens for s in steps),

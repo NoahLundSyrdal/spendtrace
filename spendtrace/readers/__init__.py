@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 
 from ..model import Session
-from . import claude_code, rounds, steps
+from . import claude_code, codex, rounds, steps
 
-READERS = {"steps": steps, "claude-code": claude_code, "rounds": rounds}
+READERS = {"steps": steps, "claude-code": claude_code, "codex": codex, "rounds": rounds}
 
 
 def sniff(path: Path) -> str:
@@ -20,6 +20,8 @@ def sniff(path: Path) -> str:
                 return "steps"
             if "response" in first and "prompt_chars" in first:
                 return "rounds"
+            if first.get("type") == "session_meta" and "payload" in first:
+                return "codex"
             if "sessionId" in first or first.get("type") in ("user", "assistant", "summary", "system"):
                 return "claude-code"
             break

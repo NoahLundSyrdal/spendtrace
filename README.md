@@ -1,18 +1,56 @@
 # spendtrace
 
-Reads the run logs of AI coding agents and reports the spend that bought nothing. From the logs
-alone it finds money spent after the last file was written, on repeating commands already run, or
-after the task was marked finished. Given an outcome per session (a test score, pass or fail), it
-also reports what failed sessions cost and what was spent after the best result was reached.
+Shows how much of your AI coding agent bill bought nothing. It reads the session logs that Claude
+Code and Codex already keep on your machine and reports the calls made after the work stopped
+changing: after the last file was written, repeating commands already run, or after the task was
+marked finished. Nothing is uploaded; it has no dependencies and makes no network calls.
+
+Not for you if you want a billing dashboard: it prices tokens at list price, so on a subscription
+plan the dollar figures are what the same calls would cost through the API, not what you paid.
+
+## Quickstart
+
+Needs Python 3.10 or newer.
 
 ```
-pip install .
-spendtrace report path/to/logs/                          # Markdown report from logs alone
-spendtrace report logs/ --outcomes outcomes.jsonl        # set spend against outcomes
-spendtrace report logs/ --html report.html               # also a page with one bar per session
-spendtrace replay logs/ --outcomes outcomes.jsonl        # what a stop rule would have saved
-spendtrace report session.jsonl --json                   # any report as JSON
-spendtrace convert path/to/logs --out out/               # write the common step format
+pip install git+https://github.com/NoahLundSyrdal/spendtrace
+spendtrace
+```
+
+With no arguments it reads `~/.claude/projects` and `~/.codex/sessions` from the last 30 days and
+prints a report like this (from `examples/`, one agent rebuilding a library in 225 calls):
+
+```
+**$6.51 of $36.44 (18%) showed no change in the logs**, across 2 session(s).
+
+| Session | Spend | No change | Share | Steps | To review |
+|---|---:|---:|---:|---:|---:|
+| networkx-single-rounds-121-225.steps | $16.19 | $3.32 | 21% | 23 of 105 | $3.21 |
+| networkx-single-rounds-1-120.steps | $20.25 | $3.18 | 16% | 22 of 120 | $0.00 |
+```
+
+To try it without any logs of your own, clone the repo and run `spendtrace examples/`.
+
+More:
+
+```
+spendtrace --html report.html                    # also a page with one bar per session
+spendtrace --days 7                              # only the last week
+spendtrace path/to/logs/                         # any file or folder of logs
+spendtrace replay                                # what stopping idle sessions early would have saved
+spendtrace logs/ --outcomes outcomes.jsonl       # set spend against test results, see Outcomes
+spendtrace --json                                # the report as JSON
+spendtrace convert path/to/logs --out out/       # rewrite logs in the common step format
+```
+
+```mermaid
+flowchart LR
+    Logs["session logs (*.jsonl)"] --> Readers["readers: claude-code, codex, rounds, steps"]
+    Prices["prices.json + --prices"] --> Readers
+    Readers --> Detect["detect: after_done, dead_end, loop, stall"]
+    Outcomes["--outcomes (optional)"] --> Report
+    Detect --> Report["report: Markdown, JSON, HTML"]
+    Readers --> Guard["guard: stop rule, replay"]
 ```
 
 ## Measured on 52 sessions
@@ -98,10 +136,21 @@ of spend that is input tokens and how much input came from cache.
 |---|---|---|
 | `steps` | spendtrace's own: one step per line, see `spendtrace/model.py` | tested |
 | `rounds` | traces with one JSON reply per call (`files`, `check`, `done`) plus a ledger of priced calls | tested on 110 real single-agent sessions |
-| `claude-code` | Claude Code session transcripts | written from the documented shape, tested only on a hand-made sample |
+| `claude-code` | Claude Code session transcripts, `~/.claude/projects` | tested on a hand-made sample and on real transcripts that hold only client error rows; not yet on a real priced session |
+| `codex` | Codex CLI rollout files, `~/.codex/sessions` | tested on two real sessions from Codex CLI 0.179 |
 
-Prices are in `spendtrace/prices.py` (OpenAI models, and eight models at Amazon Bedrock prices). A model that is not listed is reported in tokens with no
-cost; add it with `--prices file.json`.
+Claude Code's `Bash` tool and Codex's shell tool change files through commands. `apply_patch`,
+output redirects, `tee` and `sed -i` are counted as file writes; a script or formatter that changes
+files is seen as a plain command.
+
+Prices are per million tokens at list price: `spendtrace/prices.json` holds Anthropic and OpenAI
+models (from LiteLLM's price table, regenerate with `python tools/update_prices.py`), and
+`spendtrace/prices.py` adds eight models at Amazon Bedrock prices. A model that is not listed is
+named in the report and counted as $0, never guessed; add it with `--prices file.json`:
+
+```
+{"my-model": {"in": 2.0, "out": 10.0, "cache_read": 0.2, "cache_write": 2.5}}
+```
 
 ## Example
 
@@ -122,5 +171,12 @@ $3.21 is listed for review.
 ## Tests
 
 ```
-python3 -m pytest -q
+scripts/check.sh
 ```
+
+It runs the tests, builds the wheel, installs it in a fresh environment and runs the installed
+command on a sample log. `python3 -m pytest -q` runs the tests alone.
+
+## License
+
+MIT, see `LICENSE`. `spendtrace/prices.json` is derived from LiteLLM's price table (MIT).

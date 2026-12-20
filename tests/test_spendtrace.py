@@ -194,3 +194,103 @@ def test_cli_report_with_outcomes_html_and_replay(tmp_path, capsys):
     assert "$6.00 of $12.00 (50%) was spent after the best score was reached" in capsys.readouterr().out
     assert main(["replay", str(tmp_path), "--outcomes", str(tmp_path), "--idle", "2"]) == 0
     assert "stopped 0 of 2" in capsys.readouterr().out
+
+
+FIXTURES = __import__("pathlib").Path(__file__).parent / "fixtures"
+
+
+def test_codex_rollout_is_read_one_step_per_model_response():
+    path = FIXTURES / "codex-rollout.jsonl"
+    assert readers.sniff(path) == "codex"
+    s = readers.read(path)
+    assert len(s.steps) == 27 and s.steps[0].model == "openai.gpt-oss-120b"
+    # input_tokens in the log includes cached tokens; they are split out, not counted twice
+    assert s.steps[0].in_tokens == 5421 and s.steps[0].cache_read_tokens == 0
+    assert all(st.in_tokens >= 0 for st in s.steps) and s.usd > 0
+    kinds_seen = {a.kind for st in s.steps for a in st.actions}
+    assert WRITE in kinds_seen and RUN in kinds_seen  # apply_patch through the shell is a write
+
+
+def test_codex_older_logs_use_token_count_events(tmp_path):
+    rows = [json.loads(line) for line in open(FIXTURES / "codex-rollout.jsonl")]
+    old = tmp_path / "rollout-old.jsonl"
+    old.write_text("\n".join(json.dumps(r) for r in rows if r["type"] != "token_usage_record"))
+    assert len(readers.read(old).steps) == 27
+
+
+def test_shell_commands_that_change_files_are_writes():
+    from spendtrace.readers import shell
+    patch = "apply_patch <<'P'\n*** Begin Patch\n*** Update File: a.py\n@@\n-x\n+y\n*** End Patch\nP"
+    assert [(a.kind, a.target) for a in shell.actions(patch)] == [(WRITE, "a.py")]
+    assert shell.actions("echo hi > out.txt")[0].kind == WRITE
+    assert shell.actions("sed -i s/a/b/ f.py")[0].kind == WRITE
+    assert [a.target for a in shell.actions("cat > f.py <<'EOF'\nx = 1 > 0\nEOF")] == ["f.py"]
+    for cmd in ("pytest -q 2>&1 | tail", "ls > /dev/null", "python -c 'print(1 > 0)' 2>/dev/null", "grep -n '->' f.py",
+                "python - <<'PY'\nprint(1 > 0)\nPY"):
+        assert shell.actions(cmd)[0].kind == RUN, cmd
+
+
+def test_claude_code_client_error_rows_are_not_model_calls():
+    assert readers.read(FIXTURES / "claude-code-api-error.jsonl").steps == []
+
+
+def test_claude_code_one_hour_cache_writes_cost_twice_the_input_price(tmp_path):
+    usage = {"input_tokens": 0, "output_tokens": 0, "cache_creation_input_tokens": 1_000_000,
+             "cache_creation": {"ephemeral_1h_input_tokens": 400_000, "ephemeral_5m_input_tokens": 600_000}}
+    f = tmp_path / "s.jsonl"
+    f.write_text(json.dumps({"type": "assistant", "sessionId": "s", "message": {"id": "m", "model": "claude-sonnet-4-5", "usage": usage, "content": []}}))
+    assert abs(readers.read(f).usd - (0.6 * 3.75 + 0.4 * 6.0)) < 1e-9
+
+
+def test_listed_prices_cover_current_models_and_provider_prefixes():
+    for name in ("claude-sonnet-4-5-20250929", "us.anthropic.claude-sonnet-4-5-20250929-v1:0", "gpt-5.1-codex", "claude-opus-4-6"):
+        assert prices.lookup(prices.PRICES, name), name
+    assert prices.lookup(prices.PRICES, "claude-sonnet-99") is None
+
+
+def _home(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
+    monkeypatch.delenv("CODEX_HOME", raising=False)
+
+
+def test_bare_command_reports_on_this_machines_sessions(tmp_path, monkeypatch, capsys):
+    _home(tmp_path, monkeypatch)
+    day = tmp_path / ".codex" / "sessions" / "2026" / "12" / "20"
+    day.mkdir(parents=True)
+    (day / "rollout-a.jsonl").write_text((FIXTURES / "codex-rollout.jsonl").read_text())
+    project = tmp_path / ".claude" / "projects" / "p"
+    project.mkdir(parents=True)
+    (project / "e.jsonl").write_text((FIXTURES / "claude-code-api-error.jsonl").read_text())
+    (project / "notes.jsonl").write_text("not json\n")
+    assert main([]) == 0
+    out = capsys.readouterr()
+    assert "27 model calls" in out.out and ".codex" in out.err
+    assert main(["--json"]) == 0
+    assert json.loads(capsys.readouterr().out)[0]["steps"] == 27
+
+
+def test_bare_command_skips_old_logs_unless_asked(tmp_path, monkeypatch, capsys):
+    import os
+    _home(tmp_path, monkeypatch)
+    day = tmp_path / ".codex" / "sessions"
+    day.mkdir(parents=True)
+    log = day / "rollout-a.jsonl"
+    log.write_text((FIXTURES / "codex-rollout.jsonl").read_text())
+    os.utime(log, (0, 0))
+    assert main([]) == 1 and "--days" in capsys.readouterr().err
+    assert main(["--days", "100000"]) == 0
+
+
+def test_bare_command_without_any_logs_says_what_to_do(tmp_path, monkeypatch, capsys):
+    _home(tmp_path, monkeypatch)
+    assert main([]) == 1
+    assert "path/to/logs" in capsys.readouterr().err
+
+
+def test_unknown_model_is_named_and_top_limits_the_list(tmp_path, capsys):
+    for i in range(3):
+        (tmp_path / f"s{i}.jsonl").write_text(json.dumps({"index": 0, "model": "mystery-1", "in_tokens": 5, "out_tokens": 5, "actions": []}))
+    assert main(["report", str(tmp_path), "--top", "2"]) == 0
+    out = capsys.readouterr().out
+    assert "mystery-1" in out and "1 more session" in out and out.count("\n## ") == 2

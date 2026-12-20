@@ -1,0 +1,449 @@
+{
+ "source": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+ "fetched": "2026-12-20",
+ "models": {
+  "claude-fable-5": {
+   "in": 10.0,
+   "out": 50.0,
+   "cache_read": 1.0,
+   "cache_write": 12.5
+  },
+  "claude-fable-5-1": {
+   "in": 10.0,
+   "out": 50.0,
+   "cache_read": 0.25,
+   "cache_write": 12.5
+  },
+  "claude-fable-5-2": {
+   "in": 8.0,
+   "out": 40.0,
+   "cache_read": 0.2,
+   "cache_write": 10.0
+  },
+  "claude-haiku-4-5": {
+   "in": 1.0,
+   "out": 5.0,
+   "cache_read": 0.1,
+   "cache_write": 1.25
+  },
+  "claude-haiku-5-5": {
+   "in": 0.1,
+   "out": 0.5,
+   "cache_read": 0.01,
+   "cache_write": 0.125
+  },
+  "claude-mythos-5": {
+   "in": 10.0,
+   "out": 50.0,
+   "cache_read": 1.0,
+   "cache_write": 12.5
+  },
+  "claude-mythos-5-1": {
+   "in": 10.0,
+   "out": 50.0,
+   "cache_read": 0.25,
+   "cache_write": 12.5
+  },
+  "claude-mythos-5-2": {
+   "in": 8.0,
+   "out": 40.0,
+   "cache_read": 0.2,
+   "cache_write": 10.0
+  },
+  "claude-mythos-preview": {
+   "in": 10.0,
+   "out": 50.0,
+   "cache_read": 1.0,
+   "cache_write": 12.5
+  },
+  "claude-opus-4-5": {
+   "in": 5.0,
+   "out": 25.0,
+   "cache_read": 0.5,
+   "cache_write": 6.25
+  },
+  "claude-opus-4-6": {
+   "in": 5.0,
+   "out": 25.0,
+   "cache_read": 0.5,
+   "cache_write": 6.25
+  },
+  "claude-opus-4-7": {
+   "in": 5.0,
+   "out": 25.0,
+   "cache_read": 0.5,
+   "cache_write": 6.25
+  },
+  "claude-opus-4-8": {
+   "in": 5.0,
+   "out": 25.0,
+   "cache_read": 0.5,
+   "cache_write": 6.25
+  },
+  "claude-opus-5": {
+   "in": 5.0,
+   "out": 25.0,
+   "cache_read": 0.5,
+   "cache_write": 6.25
+  },
+  "claude-opus-5-5": {
+   "in": 4.0,
+   "out": 20.0,
+   "cache_read": 0.2,
+   "cache_write": 5.0
+  },
+  "claude-sonnet-4-5": {
+   "in": 3.0,
+   "out": 15.0,
+   "cache_read": 0.3,
+   "cache_write": 3.75
+  },
+  "claude-sonnet-4-6": {
+   "in": 3.0,
+   "out": 15.0,
+   "cache_read": 0.3,
+   "cache_write": 3.75
+  },
+  "claude-sonnet-5": {
+   "in": 2.0,
+   "out": 10.0,
+   "cache_read": 0.2,
+   "cache_write": 2.5
+  },
+  "claude-sonnet-5-5": {
+   "in": 2.0,
+   "out": 10.0,
+   "cache_read": 0.1,
+   "cache_write": 2.5
+  },
+  "computer-use-preview": {
+   "in": 3.0,
+   "out": 12.0
+  },
+  "gpt-3.5-turbo": {
+   "in": 0.5,
+   "out": 1.5
+  },
+  "gpt-3.5-turbo-16k": {
+   "in": 3.0,
+   "out": 4.0
+  },
+  "gpt-4": {
+   "in": 30.0,
+   "out": 60.0
+  },
+  "gpt-4-1106-preview": {
+   "in": 10.0,
+   "out": 30.0
+  },
+  "gpt-4-turbo": {
+   "in": 10.0,
+   "out": 30.0
+  },
+  "gpt-4.1": {
+   "in": 2.0,
+   "out": 8.0,
+   "cache_read": 0.5
+  },
+  "gpt-4.1-mini": {
+   "in": 0.4,
+   "out": 1.6,
+   "cache_read": 0.1
+  },
+  "gpt-4.1-nano": {
+   "in": 0.1,
+   "out": 0.4,
+   "cache_read": 0.025
+  },
+  "gpt-4o": {
+   "in": 2.5,
+   "out": 10.0,
+   "cache_read": 1.25
+  },
+  "gpt-4o-mini": {
+   "in": 0.15,
+   "out": 0.6,
+   "cache_read": 0.075
+  },
+  "gpt-5": {
+   "in": 1.25,
+   "out": 10.0,
+   "cache_read": 0.125
+  },
+  "gpt-5-chat": {
+   "in": 1.25,
+   "out": 10.0,
+   "cache_read": 0.125
+  },
+  "gpt-5-codex": {
+   "in": 1.25,
+   "out": 10.0,
+   "cache_read": 0.125
+  },
+  "gpt-5-mini": {
+   "in": 0.25,
+   "out": 2.0,
+   "cache_read": 0.025
+  },
+  "gpt-5-nano": {
+   "in": 0.05,
+   "out": 0.4,
+   "cache_read": 0.005
+  },
+  "gpt-5-pro": {
+   "in": 15.0,
+   "out": 120.0
+  },
+  "gpt-5.1": {
+   "in": 1.25,
+   "out": 10.0,
+   "cache_read": 0.125
+  },
+  "gpt-5.1-codex": {
+   "in": 1.25,
+   "out": 10.0,
+   "cache_read": 0.125
+  },
+  "gpt-5.1-codex-max": {
+   "in": 1.25,
+   "out": 10.0,
+   "cache_read": 0.125
+  },
+  "gpt-5.1-codex-mini": {
+   "in": 0.25,
+   "out": 2.0,
+   "cache_read": 0.025
+  },
+  "gpt-5.2": {
+   "in": 1.75,
+   "out": 14.0,
+   "cache_read": 0.175
+  },
+  "gpt-5.2-codex": {
+   "in": 1.75,
+   "out": 14.0,
+   "cache_read": 0.175
+  },
+  "gpt-5.2-pro": {
+   "in": 21.0,
+   "out": 168.0
+  },
+  "gpt-5.3-codex": {
+   "in": 1.75,
+   "out": 14.0,
+   "cache_read": 0.175
+  },
+  "gpt-5.4": {
+   "in": 2.5,
+   "out": 15.0,
+   "cache_read": 0.25
+  },
+  "gpt-5.4-mini": {
+   "in": 0.75,
+   "out": 4.5,
+   "cache_read": 0.075
+  },
+  "gpt-5.4-nano": {
+   "in": 0.2,
+   "out": 1.25,
+   "cache_read": 0.02
+  },
+  "gpt-5.4-pro": {
+   "in": 30.0,
+   "out": 180.0
+  },
+  "gpt-5.5": {
+   "in": 5.0,
+   "out": 30.0,
+   "cache_read": 0.5
+  },
+  "gpt-5.5-cyber": {
+   "in": 12.5,
+   "out": 75.0,
+   "cache_read": 1.25
+  },
+  "gpt-5.5-cyber-preview": {
+   "in": 12.5,
+   "out": 75.0,
+   "cache_read": 1.25
+  },
+  "gpt-5.5-pro": {
+   "in": 30.0,
+   "out": 180.0
+  },
+  "gpt-5.6": {
+   "in": 5.0,
+   "out": 30.0,
+   "cache_read": 0.5,
+   "cache_write": 6.25
+  },
+  "gpt-5.6-cyber": {
+   "in": 12.5,
+   "out": 75.0,
+   "cache_read": 1.25,
+   "cache_write": 15.625
+  },
+  "gpt-5.6-luna": {
+   "in": 0.2,
+   "out": 1.2,
+   "cache_read": 0.02,
+   "cache_write": 0.25
+  },
+  "gpt-5.6-sol": {
+   "in": 5.0,
+   "out": 30.0,
+   "cache_read": 0.5,
+   "cache_write": 6.25
+  },
+  "gpt-5.6-terra": {
+   "in": 2.0,
+   "out": 12.0,
+   "cache_read": 0.2,
+   "cache_write": 2.5
+  },
+  "gpt-6-astra": {
+   "in": 10.0,
+   "out": 50.0,
+   "cache_read": 1.0,
+   "cache_write": 12.5
+  },
+  "gpt-6-astra-healthcare": {
+   "in": 10.0,
+   "out": 50.0,
+   "cache_read": 1.0
+  },
+  "gpt-6-astra-law": {
+   "in": 10.0,
+   "out": 50.0,
+   "cache_read": 1.0
+  },
+  "gpt-6-cyber": {
+   "in": 20.0,
+   "out": 100.0,
+   "cache_read": 2.0,
+   "cache_write": 25.0
+  },
+  "gpt-6-luna": {
+   "in": 0.1,
+   "out": 0.5,
+   "cache_read": 0.01,
+   "cache_write": 0.125
+  },
+  "gpt-6-luna-healthcare": {
+   "in": 0.1,
+   "out": 0.5,
+   "cache_read": 0.01,
+   "cache_write": 0.125
+  },
+  "gpt-6-rosalind": {
+   "in": 10.0,
+   "out": 50.0,
+   "cache_read": 1.0,
+   "cache_write": 12.5
+  },
+  "gpt-6-sol": {
+   "in": 2.0,
+   "out": 10.0,
+   "cache_read": 0.2,
+   "cache_write": 2.5
+  },
+  "gpt-6.1-sol": {
+   "in": 2.0,
+   "out": 10.0,
+   "cache_read": 0.1,
+   "cache_write": 2.5
+  },
+  "gpt-6.1-sol-healthcare": {
+   "in": 2.0,
+   "out": 10.0,
+   "cache_read": 0.1
+  },
+  "gpt-6.1-terra": {
+   "in": 1.0,
+   "out": 5.0,
+   "cache_read": 0.05,
+   "cache_write": 1.25
+  },
+  "gpt-6.1-terra-healthcare": {
+   "in": 1.0,
+   "out": 5.0,
+   "cache_read": 0.05,
+   "cache_write": 1.25
+  },
+  "gpt-6.2-astra": {
+   "in": 8.0,
+   "out": 40.0,
+   "cache_read": 0.4,
+   "cache_write": 10.0
+  },
+  "gpt-6.2-astra-healthcare": {
+   "in": 8.0,
+   "out": 40.0,
+   "cache_read": 0.4,
+   "cache_write": 10.0
+  },
+  "gpt-6.2-astra-law": {
+   "in": 8.0,
+   "out": 40.0,
+   "cache_read": 0.4,
+   "cache_write": 10.0
+  },
+  "gpt-6.2-sol": {
+   "in": 2.0,
+   "out": 10.0,
+   "cache_read": 0.1,
+   "cache_write": 2.5
+  },
+  "gpt-6.2-sol-healthcare": {
+   "in": 2.0,
+   "out": 10.0,
+   "cache_read": 0.1,
+   "cache_write": 2.5
+  },
+  "gpt-6.3-astra": {
+   "in": 8.0,
+   "out": 40.0,
+   "cache_read": 0.4,
+   "cache_write": 10.0
+  },
+  "gpt-6.3-astra-healthcare": {
+   "in": 8.0,
+   "out": 40.0,
+   "cache_read": 0.4,
+   "cache_write": 10.0
+  },
+  "gpt-rosalind-discovery": {
+   "in": 5.0,
+   "out": 25.0,
+   "cache_read": 0.5
+  },
+  "o1": {
+   "in": 15.0,
+   "out": 60.0,
+   "cache_read": 7.5
+  },
+  "o1-pro": {
+   "in": 150.0,
+   "out": 600.0
+  },
+  "o3": {
+   "in": 2.0,
+   "out": 8.0,
+   "cache_read": 0.5
+  },
+  "o3-mini": {
+   "in": 1.1,
+   "out": 4.4,
+   "cache_read": 0.55
+  },
+  "o3-pro": {
+   "in": 20.0,
+   "out": 80.0
+  },
+  "o4-mini": {
+   "in": 1.1,
+   "out": 4.4,
+   "cache_read": 0.275
+  }
+ }
+}
