@@ -1,0 +1,31 @@
+"""What a shell command does to files, as far as its text shows.
+
+Agents without an edit tool change files through the shell: `apply_patch`, a redirect, `sed -i`,
+`tee`. Those count as writes so that such sessions are not reported as making no progress. A
+command that changes files some other way (a script, a formatter) is still seen as a plain run.
+"""
+from __future__ import annotations
+
+import re
+
+from ..model import RUN, WRITE, Action, digest
+
+_PATCH_FILE = re.compile(r"^\*\*\* (?:Update|Add|Delete) File: (.+)$", re.M)
+_REDIRECT = re.compile(r"(?<![0-9&>])>>?\s*(?![&>])[\"']?([\w./~+-]+)")
+_IN_PLACE = re.compile(r"\b(?:sed|perl)\s+(?:-\w+\s+)*-\w*i\b")
+_HEREDOC = re.compile(r"(<<-?\s*['\"]?(\w+)['\"]?[^\n]*)\n.*?\n\2\b", re.S)  # keep the line that opens it, drop the body
+_QUOTED_CODE = re.compile(r"'[^']*\s[^']*'|\"[^\"]*\s[^\"]*\"")  # a quoted string with spaces is text, not a target
+_TEE = re.compile(r"\btee\s+(?:-a\s+)?[\"']?([\w./~+-]+)")
+
+
+def actions(command: str) -> list[Action]:
+    body = digest(command)
+    if "*** Begin Patch" in command:
+        return [Action(WRITE, target.strip(), body) for target in _PATCH_FILE.findall(command)] or [Action(WRITE, "patch", body)]
+    text = _QUOTED_CODE.sub("''", _HEREDOC.sub(r"\1", command))
+    targets = [t for t in _REDIRECT.findall(text) + _TEE.findall(text) if not t.startswith("/dev/")]
+    if targets:
+        return [Action(WRITE, t, body) for t in dict.fromkeys(targets)]
+    if _IN_PLACE.search(text):
+        return [Action(WRITE, "in-place edit", body)]
+    return [Action(RUN, "shell", body)]

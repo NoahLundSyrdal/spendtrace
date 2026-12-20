@@ -1,4 +1,4 @@
-"""USD per million tokens. Models not listed are reported in tokens only, never guessed.
+"""USD per million tokens, at list price. Models not listed are reported in tokens only, never guessed.
 
 Pass --prices FILE to add or override: {"model-name": {"in": 2.0, "out": 10.0, "cache_read": 0.2, "cache_write": 2.5}}
 """
@@ -8,13 +8,10 @@ import json
 import re
 from pathlib import Path
 
+_LISTED = json.loads((Path(__file__).parent / "prices.json").read_text())
+
 PRICES: dict[str, dict[str, float]] = {
-    "gpt-6-luna": {"in": 0.10, "out": 0.50},
-    "gpt-6.1-terra": {"in": 1.00, "out": 5.00},
-    "gpt-6.2-sol": {"in": 2.00, "out": 10.00},
-    "gpt-4.1": {"in": 2.00, "out": 8.00},
-    "gpt-4.1-mini": {"in": 0.40, "out": 1.60},
-    "gpt-4o-mini": {"in": 0.15, "out": 0.60},
+    **_LISTED["models"],  # Anthropic and OpenAI list prices; see tools/update_prices.py
     # Amazon Bedrock on-demand, us-east-1, from the AWS price list on 2026-12-20.
     "qwen.qwen3-coder-next": {"in": 0.50, "out": 1.20},
     "deepseek.v3.2": {"in": 0.62, "out": 1.85},
@@ -27,7 +24,7 @@ PRICES: dict[str, dict[str, float]] = {
 }
 
 
-_REGION = re.compile(r"^(us|eu|apac|global)\.")  # Bedrock inference-profile prefix
+_REGION = re.compile(r"^(us|eu|apac|au|jp|global)\.")  # Bedrock inference-profile prefix
 
 _VERSION = re.compile(r"([-:@]v?\d[\w.:]*)*")
 
@@ -41,6 +38,8 @@ def load(path: str | None) -> dict[str, dict[str, float]]:
 
 def lookup(table, model: str) -> dict[str, float] | None:
     model = _REGION.sub("", model)
+    if model not in table and model.startswith("anthropic."):  # Claude on Bedrock: anthropic.claude-...-v1:0
+        model = model[len("anthropic."):]
     p = table.get(model)
     if p is None:  # the longest listed name followed only by a version or date, e.g. -v1:0 or -2025-04-14
         names = [k for k in table if model.startswith(k) and _VERSION.fullmatch(model[len(k):])]

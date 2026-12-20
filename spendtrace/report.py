@@ -96,21 +96,27 @@ def replay_markdown(rows: list[dict], idle: int, repeats: int) -> str:
     return "\n".join(out) + "\n"
 
 
-def markdown(summaries: list[dict]) -> str:
+def markdown(summaries: list[dict], top: int = 0) -> str:
     out = ["# spendtrace report", ""]
     total = sum(s["usd"] for s in summaries)
     wasted = sum(s["wasted_usd"] for s in summaries)
     if any(not s["priced"] for s in summaries):
-        out += ["Some calls use a model with no known price; their cost is counted as $0. Pass --prices.", ""]
+        unknown = sorted({m for s in summaries for m in s.get("unpriced_models", [])})
+        out += [f"No price is known for {', '.join(unknown) or 'some models'}; those calls are counted as $0. "
+                "Add prices with --prices FILE.", ""]
     share = f" ({wasted / total:.0%})" if total else ""
     out += [f"**{_money(wasted)} of {_money(total)}{share} showed no change in the logs**, across {len(summaries)} session(s).", ""]
     if len(summaries) > 1:
         out += ["| Session | Spend | No change | Share | Steps | To review |", "|---|---:|---:|---:|---:|---:|"]
-        for s in sorted(summaries, key=lambda s: -s["wasted_usd"]):
+        ranked = sorted(summaries, key=lambda s: (-s["wasted_usd"], -s["usd"]))
+        for s in ranked[:top or None]:
             sh = f"{s['wasted_share']:.0%}" if s["wasted_share"] is not None else "n/a"
             out.append(f"| {s['session']} | {_money(s['usd'])} | {_money(s['wasted_usd'])} | {sh} | "
                        f"{s['wasted_steps']} of {s['steps']} | {_money(s['review_usd'])} |")
+        if top and len(ranked) > top:
+            out += ["", f"{len(ranked) - top} more session(s) not listed; pass --top 0 for all."]
         out.append("")
+        summaries = ranked[:top or None] if top else summaries
     out += _outcome_lines(summaries)
     for s in summaries:
         out += [f"## {s['session']}", ""]

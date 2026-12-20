@@ -1,0 +1,71 @@
+"""Codex CLI session files (~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl).
+
+Each model response ends with a `token_usage_record` row (older versions: a `token_count` event)
+carrying that response's tokens; the tool calls it made are the `response_item` rows before it.
+`input_tokens` includes cached tokens, which are split out here.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from .. import prices
+from ..model import OTHER, Action, Session, Step, digest
+from . import shell
+from .claude_code import _time
+
+SHELL_TOOLS = {"exec_command", "shell", "local_shell", "container.exec", "shell_command"}
+
+
+def _call(payload: dict) -> list[Action]:
+    name = payload.get("name") or payload.get("type", "")
+    raw = payload.get("arguments") or payload.get("input") or ""
+    if payload.get("type") == "local_shell_call":
+        name, raw = "shell", json.dumps(payload.get("action") or {})
+    if name == "apply_patch":
+        return shell.actions(raw if "*** Begin Patch" in raw else "*** Begin Patch\n" + raw)
+    if name in SHELL_TOOLS:
+        try:
+            args = json.loads(raw)
+        except ValueError:
+            args = {}
+        command = args.get("cmd") or args.get("command") or raw
+        if isinstance(command, list):  # ["bash", "-lc", "..."]
+            command = command[-1] if command[:1] in (["bash"], ["/bin/bash"], ["sh"], ["zsh"]) else " ".join(map(str, command))
+        return shell.actions(str(command))
+    return [Action(OTHER, name, digest(raw if isinstance(raw, str) else json.dumps(raw)))]
+
+
+def read(path: Path, price_table=None, **_) -> Session:
+    table = price_table or prices.PRICES
+    rows = [json.loads(line) for line in open(path) if line.strip()]
+    records = any(r.get("type") == "token_usage_record" for r in rows)
+    steps: list[Step] = []
+    pending: list[Action] = []
+    model, last_total = "", None
+    for row in rows:
+        kind, payload = row.get("type"), row.get("payload")
+        if not isinstance(payload, dict):
+            continue
+        if kind == "turn_context":
+            model = payload.get("model") or model
+        elif kind == "response_item" and payload.get("type") in ("function_call", "custom_tool_call", "local_shell_call"):
+            pending += _call(payload)
+        usage = None
+        if kind == "token_usage_record":
+            usage, model = payload.get("usage"), payload.get("model") or model
+        elif not records and kind == "event_msg" and payload.get("type") == "token_count":
+            info = payload.get("info") or {}
+            # The event repeats without a new response; only a changed running total is a new call.
+            if info.get("total_token_usage") != last_total:
+                last_total, usage = info.get("total_token_usage"), info.get("last_token_usage")
+        if not usage:
+            continue
+        cached = usage.get("cached_input_tokens", 0)
+        step = Step(index=len(steps), t=_time(row.get("timestamp")), model=model,
+                    in_tokens=max(usage.get("input_tokens", 0) - cached, 0), out_tokens=usage.get("output_tokens", 0),
+                    cache_read_tokens=cached, cache_write_tokens=usage.get("cache_write_input_tokens", 0), actions=pending)
+        step.usd = prices.cost(table, model, step.in_tokens, step.out_tokens, step.cache_read_tokens, step.cache_write_tokens)
+        steps.append(step)
+        pending = []
+    return Session(path.stem, steps)
