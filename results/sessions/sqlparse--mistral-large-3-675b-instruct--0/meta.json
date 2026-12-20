@@ -1,0 +1,8 @@
+{
+ "session": "sqlparse--mistral-large-3-675b-instruct--0",
+ "task": "sqlparse",
+ "model": "mistral.mistral-large-3-675b-instruct",
+ "steps": 23,
+ "usd": 0.115165,
+ "ended": "stopped"
+}

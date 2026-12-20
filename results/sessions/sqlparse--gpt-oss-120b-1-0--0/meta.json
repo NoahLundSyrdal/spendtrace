@@ -1,0 +1,8 @@
+{
+ "session": "sqlparse--gpt-oss-120b-1-0--0",
+ "task": "sqlparse",
+ "model": "openai.gpt-oss-120b-1:0",
+ "steps": 55,
+ "usd": 0.13824329999999999,
+ "ended": "stopped"
+}

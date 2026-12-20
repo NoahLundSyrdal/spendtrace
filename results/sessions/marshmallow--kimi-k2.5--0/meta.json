@@ -1,0 +1,8 @@
+{
+ "session": "marshmallow--kimi-k2.5--0",
+ "task": "marshmallow",
+ "model": "moonshotai.kimi-k2.5",
+ "steps": 64,
+ "usd": 2.035458,
+ "ended": "session_limit"
+}

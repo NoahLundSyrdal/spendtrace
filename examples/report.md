@@ -1,6 +1,6 @@
 # spendtrace report
 
-**$6.51 of $36.44 (18%) bought no change**, across 2 session(s).
+**$6.51 of $36.44 (18%) showed no change in the logs**, across 2 session(s).
 
 | Session | Spend | No change | Share | Steps | To review |
 |---|---:|---:|---:|---:|---:|

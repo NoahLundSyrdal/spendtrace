@@ -1,0 +1,8 @@
+{
+ "session": "simpy--kimi-k2.5--1",
+ "task": "simpy",
+ "model": "moonshotai.kimi-k2.5",
+ "steps": 69,
+ "usd": 2.0366573999999997,
+ "ended": "session_limit"
+}

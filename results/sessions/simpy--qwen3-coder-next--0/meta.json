@@ -1,0 +1,8 @@
+{
+ "session": "simpy--qwen3-coder-next--0",
+ "task": "simpy",
+ "model": "qwen.qwen3-coder-next",
+ "steps": 100,
+ "usd": 1.8713404000000002,
+ "ended": "max_steps"
+}

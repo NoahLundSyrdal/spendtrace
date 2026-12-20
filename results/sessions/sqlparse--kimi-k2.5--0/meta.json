@@ -1,0 +1,8 @@
+{
+ "session": "sqlparse--kimi-k2.5--0",
+ "task": "sqlparse",
+ "model": "moonshotai.kimi-k2.5",
+ "steps": 73,
+ "usd": 2.0316335999999997,
+ "ended": "session_limit"
+}

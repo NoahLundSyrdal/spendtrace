@@ -1,0 +1,8 @@
+{
+ "session": "marshmallow--v3.2--0",
+ "task": "marshmallow",
+ "model": "deepseek.v3.2",
+ "steps": 84,
+ "usd": 1.7205527299999992,
+ "ended": "stopped"
+}

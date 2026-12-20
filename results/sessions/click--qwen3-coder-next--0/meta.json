@@ -1,0 +1,8 @@
+{
+ "session": "click--qwen3-coder-next--0",
+ "task": "click",
+ "model": "qwen.qwen3-coder-next",
+ "steps": 84,
+ "usd": 2.0254486999999997,
+ "ended": "session_limit"
+}

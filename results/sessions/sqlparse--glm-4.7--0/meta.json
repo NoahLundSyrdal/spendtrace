@@ -1,0 +1,8 @@
+{
+ "session": "sqlparse--glm-4.7--0",
+ "task": "sqlparse",
+ "model": "zai.glm-4.7",
+ "steps": 100,
+ "usd": 1.7152346,
+ "ended": "max_steps"
+}

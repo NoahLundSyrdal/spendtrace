@@ -1,0 +1,8 @@
+{
+ "session": "cachetools--v3.2--1",
+ "task": "cachetools",
+ "model": "deepseek.v3.2",
+ "steps": 72,
+ "usd": 1.4017556099999995,
+ "ended": "stopped"
+}

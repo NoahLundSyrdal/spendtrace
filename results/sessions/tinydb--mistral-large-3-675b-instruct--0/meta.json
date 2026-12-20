@@ -1,0 +1,8 @@
+{
+ "session": "tinydb--mistral-large-3-675b-instruct--0",
+ "task": "tinydb",
+ "model": "mistral.mistral-large-3-675b-instruct",
+ "steps": 100,
+ "usd": 1.1316465,
+ "ended": "max_steps"
+}

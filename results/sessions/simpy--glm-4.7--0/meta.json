@@ -1,0 +1,8 @@
+{
+ "session": "simpy--glm-4.7--0",
+ "task": "simpy",
+ "model": "zai.glm-4.7",
+ "steps": 86,
+ "usd": 2.012542,
+ "ended": "session_limit"
+}

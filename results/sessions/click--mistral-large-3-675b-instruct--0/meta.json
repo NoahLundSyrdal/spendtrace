@@ -1,0 +1,8 @@
+{
+ "session": "click--mistral-large-3-675b-instruct--0",
+ "task": "click",
+ "model": "mistral.mistral-large-3-675b-instruct",
+ "steps": 89,
+ "usd": 2.0266615,
+ "ended": "session_limit"
+}

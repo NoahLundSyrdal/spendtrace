@@ -1,0 +1,8 @@
+{
+ "session": "tinydb--gpt-oss-120b-1-0--1",
+ "task": "tinydb",
+ "model": "openai.gpt-oss-120b-1:0",
+ "steps": 98,
+ "usd": 0.46255335,
+ "ended": "stopped"
+}

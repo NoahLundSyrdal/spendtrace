@@ -1,0 +1,8 @@
+{
+ "session": "cachetools--mistral-large-3-675b-instruct--0",
+ "task": "cachetools",
+ "model": "mistral.mistral-large-3-675b-instruct",
+ "steps": 25,
+ "usd": 0.3729335,
+ "ended": "done"
+}
