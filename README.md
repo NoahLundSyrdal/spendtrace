@@ -48,15 +48,7 @@ spendtrace --json                                # the report as JSON
 spendtrace convert path/to/logs --out out/       # rewrite logs in the common step format
 ```
 
-```mermaid
-flowchart LR
-    Logs["session logs (*.jsonl)"] --> Readers["readers: claude-code, codex, rounds, steps"]
-    Prices["prices.json + --prices"] --> Readers
-    Readers --> Detect["detect: activity, flags and review"]
-    Outcomes["--outcomes (optional)"] --> Report
-    Detect --> Report["report: Markdown, JSON, HTML"]
-    Readers --> Guard["guard: stop rule, replay"]
-```
+![Spendtrace reads logs and prices, detects activity for reports, and replays stop rules. Both paths accept optional outcomes.](https://raw.githubusercontent.com/NoahLundSyrdal/spendtrace/main/docs/pipeline.svg)
 
 ## Measured on 52 sessions
 

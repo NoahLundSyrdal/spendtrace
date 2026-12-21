@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 266" width="920" height="266" role="img" aria-labelledby="title desc">
+  <title id="title">How spendtrace works</title>
+  <desc id="desc">Readers turn session logs and prices into priced steps. Detection produces a report. Replay evaluates stop rules. Both can use optional outcome scores.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0L7 3.5L0 7Z" fill="#9eafc4"/>
+    </marker>
+  </defs>
+  <rect width="920" height="266" rx="14" fill="#0e1622"/>
+  <g fill="none" stroke="#9eafc4" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M194 64H211Q221 64 221 74V108Q221 118 231 118H246"/>
+    <path d="M194 202H211Q221 202 221 192V158Q221 148 231 148H246"/>
+    <path d="M434 118H451Q461 118 461 108V74Q461 64 471 64H486"/>
+    <path d="M434 148H451Q461 148 461 158V192Q461 202 471 202H486"/>
+    <path d="M666 64H716"/>
+    <path d="M811 160V110" stroke-dasharray="5 4"/>
+    <path d="M722 202H672" stroke-dasharray="5 4"/>
+  </g>
+  <g fill="#192638" stroke="#526780" stroke-width="1.5">
+    <rect x="20" y="22" width="174" height="84" rx="10"/>
+    <rect x="20" y="160" width="174" height="84" rx="10"/>
+    <rect x="252" y="76" width="182" height="114" rx="10"/>
+    <rect x="492" y="22" width="174" height="84" rx="10"/>
+    <rect x="492" y="160" width="174" height="84" rx="10"/>
+    <rect x="722" y="22" width="178" height="84" rx="10" fill="#103837" stroke="#51c9b5"/>
+    <rect x="722" y="160" width="178" height="84" rx="10" stroke-dasharray="5 4"/>
+  </g>
+  <g font-family="Arial, sans-serif" text-anchor="middle">
+    <g fill="#f4f8ff" font-size="18" font-weight="bold">
+      <text x="107" y="59">Session logs</text>
+      <text x="107" y="188">Prices</text>
+      <text x="343" y="113">Readers</text>
+      <text x="579" y="50">Detection</text>
+      <text x="579" y="197">Replay</text>
+      <text x="811" y="50" fill="#85efdc">Report</text>
+      <text x="811" y="188">Outcomes</text>
+    </g>
+    <g fill="#c0cfe0" font-size="16">
+      <text x="107" y="83">*.jsonl</text>
+      <text x="107" y="211">prices.json</text>
+      <text x="107" y="231">+ --prices</text>
+      <text x="343" y="139">Claude Code</text>
+      <text x="343" y="163">Codex, rounds, steps</text>
+      <text x="579" y="73">Activity, flags</text>
+      <text x="579" y="93">and review</text>
+      <text x="579" y="222">Test stop rules</text>
+      <text x="811" y="73">Markdown</text>
+      <text x="811" y="93">JSON, HTML</text>
+      <text x="811" y="211">--outcomes</text>
+      <text x="811" y="231">Optional</text>
+    </g>
+  </g>
+</svg>
