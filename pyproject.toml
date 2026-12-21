@@ -1,18 +1,17 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "spendtrace"
+name = "spendtrace-cli"
 dynamic = ["version"]
 description = "Reads Claude Code, Codex and other AI coding agent logs and reports the spend that bought nothing"
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
 authors = [{name = "Noah Lund Syrdal"}]
 keywords = ["ai agents", "llm", "cost", "claude code", "codex", "observability"]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
     "Environment :: Console",
     "Topic :: Software Development",
 ]

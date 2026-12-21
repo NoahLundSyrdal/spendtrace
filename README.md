@@ -10,7 +10,9 @@ plan the dollar figures are what the same calls would cost through the API, not 
 
 ## Quickstart
 
-Needs Python 3.10 or newer.
+Use Python 3.10 or newer in a fresh virtual environment. This distribution is called
+`spendtrace-cli` and installs the `spendtrace` command. The PyPI package named
+`spendtrace` belongs to a different project.
 
 ```
 pip install git+https://github.com/NoahLundSyrdal/spendtrace
