@@ -294,3 +294,40 @@ def test_unknown_model_is_named_and_top_limits_the_list(tmp_path, capsys):
     assert main(["report", str(tmp_path), "--top", "2"]) == 0
     out = capsys.readouterr().out
     assert "mystery-1" in out and "1 more session" in out and out.count("\n## ") == 2
+
+
+def test_bedrock_regional_and_global_haiku_rates():
+    dated = "anthropic.claude-haiku-4-5-20251001-v1:0"
+    for prefix in ("us.", "eu.", "apac.", "au.", "jp."):
+        assert prices.lookup(prices.PRICES, prefix + dated) == {
+            "in": 1.1, "out": 5.5, "cache_read": 0.11, "cache_write": 1.375,
+        }
+    for model in ("global." + dated, dated, "claude-haiku-4-5"):
+        assert prices.lookup(prices.PRICES, model) == {
+            "in": 1, "out": 5, "cache_read": 0.1, "cache_write": 1.25,
+        }
+    assert prices.lookup(prices.PRICES, "us.anthropic.claude-haiku-5-5") == {
+        "in": 0.11, "out": 0.55, "cache_read": 0.011, "cache_write": 0.1375,
+    }
+    assert prices.lookup(prices.PRICES, "us.anthropic.claude-sonnet-4-5-20250929-v1:0")["in"] == 3.3
+    assert prices.lookup(prices.PRICES, "us.anthropic.claude-opus-5-5")["cache_read"] == 0.22
+    assert prices.lookup(prices.PRICES, "us.anthropic.claude-haiku-99") is None
+
+
+def test_bedrock_price_overrides_take_precedence(tmp_path):
+    model = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+    path = tmp_path / "prices.json"
+    for key in (model, "us.anthropic.claude-haiku-4-5", model[3:], "claude-haiku-4-5"):
+        path.write_text(json.dumps({key: {"in": 7, "out": 8}}))
+        assert prices.cost(prices.load(str(path)), model, 1_000_000, 0) == 7
+
+
+def test_claude_regional_cache_pricing(tmp_path):
+    usage = {"input_tokens": 1000, "output_tokens": 200, "cache_read_input_tokens": 3000,
+             "cache_creation_input_tokens": 1500, "cache_creation": {"ephemeral_1h_input_tokens": 500}}
+    row = json.loads(claude_line("m", {"type": "text", "text": "ok"}, usage))
+    row["message"]["model"] = "us.anthropic.claude-haiku-4-5-20251001-v1:0"
+    path = tmp_path / "session.jsonl"
+    path.write_text(json.dumps(row))
+    # $1.10 input + $1.10 output + $0.33 reads + $1.375 short writes + $1.10 hour writes per 1000 such calls.
+    assert round(readers.read(path).steps[0].usd, 9) == 0.005005

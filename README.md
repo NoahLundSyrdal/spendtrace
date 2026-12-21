@@ -147,8 +147,14 @@ files is seen as a plain command.
 
 Prices are per million tokens at list price: `spendtrace/prices.json` holds Anthropic and OpenAI
 models (from LiteLLM's price table, regenerate with `python tools/update_prices.py`), and
-`spendtrace/prices.py` adds eight models at Amazon Bedrock prices. A model that is not listed is
-named in the report and counted as $0, never guessed; add it with `--prices file.json`:
+`spendtrace/prices.py` adds eight models at Amazon Bedrock prices.
+
+For supported Claude models, regional Bedrock profiles such as
+`us.anthropic.claude-haiku-4-5-20251001-v1:0` use the regional standard rates for input,
+output, cache reads and writes. These are 10% above global rates. Global profiles and
+plain Claude names use the base rates. If a log omits the region, spendtrace cannot infer it.
+To override a price, use `--prices file.json` with the full profile ID or model name.
+The most specific match wins. Unlisted models appear in the report with zero cost.
 
 ```
 {"my-model": {"in": 2.0, "out": 10.0, "cache_read": 0.2, "cache_write": 2.5}}
