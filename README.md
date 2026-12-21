@@ -15,7 +15,7 @@ Use Python 3.10 or newer in a fresh virtual environment. This distribution is ca
 `spendtrace` belongs to a different project.
 
 ```
-pip install git+https://github.com/NoahLundSyrdal/spendtrace
+pip install spendtrace-cli
 spendtrace
 ```
 
