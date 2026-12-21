@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import asdict, dataclass, field
 
 WRITE, RUN, READ, OTHER = "write", "run", "read", "other"
@@ -10,6 +11,15 @@ WRITE, RUN, READ, OTHER = "write", "run", "read", "other"
 
 def digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()[:16]
+
+
+def unknown_tool(result: object) -> str:
+    """Only accept a standalone runtime diagnostic, never quoted examples."""
+    if isinstance(result, str):
+        match = re.fullmatch(r"(?:error: )?unknown tool ([\w.-]+)", result.strip(), re.I)
+        if match:
+            return match[1]
+    return ""
 
 
 @dataclass
@@ -37,6 +47,8 @@ class Step:
     repeat_key: str = ""  # optional fingerprint of tool arguments and results
 
     failed: bool = False  # all tool calls explicitly failed
+
+    unavailable: bool = False  # runtime explicitly rejected an unknown tool
 
     @property
     def activity(self) -> str:

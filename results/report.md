@@ -1,20 +1,21 @@
 # spendtrace report
 
-**$0.97 of $72.09 (1%) flagged for possible waste**, across 52 session(s).
+**$1.16 of $72.09 (2%) flagged for possible waste**, across 52 session(s).
 
-Review $11.97 · Monitoring $0.06 · Validation $11.27 · Follow-up starts outside checks and waits $0.00
+Review $11.92 · Monitoring $0.06 · Validation $11.46 · Follow-up starts outside checks and waits $0.00
 
 | Session | Spend | Flagged | Share | Steps | To review |
 |---|---:|---:|---:|---:|---:|
 | tinydb--gpt-oss-120b-1-0--1 | $0.46 | $0.31 | 67% | 52 of 98 | $0.05 |
-| click--gpt-oss-120b-1-0--0 | $0.75 | $0.27 | 36% | 24 of 100 | $0.17 |
+| click--gpt-oss-120b-1-0--0 | $0.75 | $0.29 | 38% | 26 of 100 | $0.14 |
 | cachetools--gpt-oss-120b-1-0--0 | $0.55 | $0.22 | 40% | 37 of 100 | $0.17 |
+| sqlparse--gpt-oss-120b-1-0--0 | $0.14 | $0.07 | 54% | 25 of 55 | $0.00 |
+| marshmallow--gpt-oss-120b-1-0--0 | $0.13 | $0.06 | 48% | 15 of 44 | $0.02 |
+| click--mistral-large-3-675b-instruct--0 | $2.03 | $0.06 | 3% | 2 of 88 | $0.00 |
+| sqlparse--gpt-oss-120b-1-0--1 | $0.08 | $0.05 | 68% | 27 of 48 | $0.00 |
 | marshmallow--mistral-large-3-675b-instruct--0 | $0.25 | $0.04 | 16% | 3 of 22 | $0.00 |
-| sqlparse--gpt-oss-120b-1-0--1 | $0.08 | $0.04 | 48% | 20 of 48 | $0.00 |
 | cachetools--gpt-oss-120b-1-0--1 | $0.56 | $0.04 | 7% | 15 of 100 | $0.31 |
-| marshmallow--gpt-oss-120b-1-0--0 | $0.13 | $0.03 | 24% | 8 of 44 | $0.05 |
 | simpy--gpt-oss-120b-1-0--0 | $0.05 | $0.02 | 30% | 7 of 31 | $0.01 |
-| sqlparse--gpt-oss-120b-1-0--0 | $0.14 | $0.01 | 8% | 3 of 55 | $0.00 |
 | simpy--mistral-large-3-675b-instruct--0 | $2.04 | $0.00 | 0% | 0 of 83 | $0.00 |
 | click--kimi-k2.5--0 | $2.04 | $0.00 | 0% | 0 of 58 | $0.23 |
 | simpy--kimi-k2.5--1 | $2.04 | $0.00 | 0% | 0 of 68 | $0.00 |
@@ -22,7 +23,6 @@ Review $11.97 · Monitoring $0.06 · Validation $11.27 · Follow-up starts outsi
 | marshmallow--kimi-k2.5--0 | $2.04 | $0.00 | 0% | 0 of 63 | $0.00 |
 | sqlparse--kimi-k2.5--0 | $2.03 | $0.00 | 0% | 0 of 72 | $0.23 |
 | simpy--kimi-k2.5--0 | $2.03 | $0.00 | 0% | 0 of 72 | $0.00 |
-| click--mistral-large-3-675b-instruct--0 | $2.03 | $0.00 | 0% | 0 of 88 | $0.00 |
 | click--qwen3-coder-next--0 | $2.03 | $0.00 | 0% | 0 of 83 | $1.56 |
 | tinydb--kimi-k2.5--1 | $2.02 | $0.00 | 0% | 0 of 86 | $0.88 |
 | cachetools--qwen3-coder-next--0 | $2.02 | $0.00 | 0% | 0 of 92 | $1.16 |
@@ -62,11 +62,11 @@ Review $11.97 · Monitoring $0.06 · Validation $11.27 · Follow-up starts outsi
 ## Against outcomes
 
 52 session(s) have an outcome, covering $72.09. 52 did not pass and cost $72.09.
-In the 52 with a score per step, **$24.65 of $72.09 (34%) was spent after the best score was reached**. The log findings above cover $0.85 of that (3%).
+In the 52 with a score per step, **$24.65 of $72.09 (34%) was spent after the best score was reached**. The log findings above cover $1.04 of that (4%).
 
 | Session | Spend | Final score | Best score | Reached at step | Spent after it | Seen in logs |
 |---|---:|---:|---:|---:|---:|---:|
-| click--mistral-large-3-675b-instruct--0 | $2.03 | 0% | 28% | 7 | $1.97 | $0.00 |
+| click--mistral-large-3-675b-instruct--0 | $2.03 | 0% | 28% | 7 | $1.97 | $0.06 |
 | simpy--glm-4.7--1 | $2.02 | 54% | 61% | 28 | $1.72 | $0.00 |
 | click--qwen3-coder-next--0 | $2.03 | 86% | 86% | 27 | $1.68 | $0.00 |
 | simpy--mistral-large-3-675b-instruct--0 | $2.04 | 48% | 65% | 35 | $1.60 | $0.00 |
@@ -83,7 +83,7 @@ In the 52 with a score per step, **$24.65 of $72.09 (34%) was spent after the be
 | simpy--qwen3-coder-next--0 | $1.87 | 60% | 60% | 78 | $0.64 | $0.00 |
 | cachetools--qwen3-coder-next--1 | $1.83 | 33% | 33% | 80 | $0.54 | $0.00 |
 | cachetools--mistral-large-3-675b-instruct--1 | $1.02 | 27% | 40% | 41 | $0.53 | $0.00 |
-| click--gpt-oss-120b-1-0--0 | $0.75 | 0% | 21% | 51 | $0.52 | $0.27 |
+| click--gpt-oss-120b-1-0--0 | $0.75 | 0% | 21% | 51 | $0.52 | $0.29 |
 | sqlparse--glm-4.7--0 | $1.72 | 45% | 46% | 81 | $0.46 | $0.00 |
 | sqlparse--kimi-k2.5--0 | $2.03 | 55% | 55% | 61 | $0.42 | $0.00 |
 | sqlparse--qwen3-coder-next--0 | $1.76 | 33% | 33% | 85 | $0.42 | $0.00 |
@@ -101,11 +101,11 @@ In the 52 with a score per step, **$24.65 of $72.09 (34%) was spent after the be
 | marshmallow--glm-4.7--0 | $2.00 | 92% | 92% | 83 | $0.19 | $0.00 |
 | cachetools--kimi-k2.5--1 | $1.28 | 54% | 54% | 42 | $0.18 | $0.00 |
 | cachetools--gpt-oss-120b-1-0--0 | $0.55 | 43% | 43% | 79 | $0.16 | $0.14 |
-| sqlparse--gpt-oss-120b-1-0--0 | $0.14 | 0% | 0% | never scored | $0.14 | $0.01 |
+| sqlparse--gpt-oss-120b-1-0--0 | $0.14 | 0% | 0% | never scored | $0.14 | $0.07 |
 | click--kimi-k2.5--0 | $2.04 | 90% | 90% | 55 | $0.11 | $0.00 |
 | cachetools--glm-4.7--0 | $2.01 | 52% | 52% | 90 | $0.11 | $0.00 |
-| marshmallow--gpt-oss-120b-1-0--0 | $0.13 | 85% | 85% | 22 | $0.09 | $0.03 |
-| sqlparse--gpt-oss-120b-1-0--1 | $0.08 | 0% | 0% | never scored | $0.08 | $0.04 |
+| marshmallow--gpt-oss-120b-1-0--0 | $0.13 | 85% | 85% | 22 | $0.09 | $0.06 |
+| sqlparse--gpt-oss-120b-1-0--1 | $0.08 | 0% | 0% | never scored | $0.08 | $0.05 |
 | tinydb--qwen3-coder-next--0 | $2.01 | 72% | 72% | 95 | $0.08 | $0.00 |
 | cachetools--v3.2--1 | $1.40 | 41% | 41% | 69 | $0.06 | $0.00 |
 | simpy--gpt-oss-120b-1-0--0 | $0.05 | 0% | 0% | never scored | $0.05 | $0.02 |
@@ -310,8 +310,11 @@ In the 52 with a score per step, **$24.65 of $72.09 (34%) was spent after the be
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Validation | main | 74–74 | 1 | $0.03 | running a test, build or verification command |
-| Validation | main | 66–66 | 1 | $0.02 | running a test, build or verification command |
+| Validation | main | 66–69 | 4 | $0.09 | running a test, build or verification command |
+| Validation | main | 73–74 | 2 | $0.05 | running a test, build or verification command |
+| Validation | main | 93–93 | 1 | $0.03 | running a test, build or verification command |
+| Validation | main | 91–91 | 1 | $0.03 | running a test, build or verification command |
+| Validation | main | 82–82 | 1 | $0.03 | running a test, build or verification command |
 | Validation | main | 52–52 | 1 | $0.02 | running a test, build or verification command |
 | Validation | main | 18–18 | 1 | $0.01 | running a test, build or verification command |
 | Validation | main | 10–10 | 1 | $0.01 | running a test, build or verification command |
@@ -361,12 +364,11 @@ In the 52 with a score per step, **$24.65 of $72.09 (34%) was spent after the be
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Repeated actions or tool failures | main | 65–68 | 4 | $0.04 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 65–72 | 8 | $0.08 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 88–92 | 5 | $0.06 | repeated actions after the last edit or repeated tool failures |
 | Repeated actions or tool failures | main | 94–96 | 3 | $0.04 | repeated actions after the last edit or repeated tool failures |
-| Repeated actions or tool failures | main | 88–90 | 3 | $0.04 | repeated actions after the last edit or repeated tool failures |
 | Repeated actions or tool failures | main | 81–83 | 3 | $0.03 | repeated actions after the last edit or repeated tool failures |
 | After last detected edit (review) | main | 78–80 | 3 | $0.03 | no further edit detected in this request; review the outcome |
-| Repeated actions or tool failures | main | 70–72 | 3 | $0.03 | repeated actions after the last edit or repeated tool failures |
 | Repeated actions or tool failures | main | 85–86 | 2 | $0.02 | repeated actions after the last edit or repeated tool failures |
 | Repeated actions or tool failures | main | 76–77 | 2 | $0.02 | repeated actions after the last edit or repeated tool failures |
 | After last detected edit (review) | main | 61–62 | 2 | $0.02 | no further edit detected in this request; review the outcome |
@@ -374,14 +376,11 @@ In the 52 with a score per step, **$24.65 of $72.09 (34%) was spent after the be
 | After last detected edit (review) | main | 97–97 | 1 | $0.01 | no further edit detected in this request; review the outcome |
 | Repeated actions or tool failures | main | 98–98 | 1 | $0.01 | repeated actions after the last edit or repeated tool failures |
 | After last detected edit (review) | main | 93–93 | 1 | $0.01 | no further edit detected in this request; review the outcome |
-| Repeated actions or tool failures | main | 92–92 | 1 | $0.01 | repeated actions after the last edit or repeated tool failures |
-| After last detected edit (review) | main | 91–91 | 1 | $0.01 | no further edit detected in this request; review the outcome |
 | After last detected edit (review) | main | 87–87 | 1 | $0.01 | no further edit detected in this request; review the outcome |
 | After last detected edit (review) | main | 84–84 | 1 | $0.01 | no further edit detected in this request; review the outcome |
 | After last detected edit (review) | main | 73–73 | 1 | $0.01 | no further edit detected in this request; review the outcome |
 | Repeated actions or tool failures | main | 74–74 | 1 | $0.01 | repeated actions after the last edit or repeated tool failures |
 | After last detected edit (review) | main | 75–75 | 1 | $0.01 | no further edit detected in this request; review the outcome |
-| After last detected edit (review) | main | 69–69 | 1 | $0.01 | no further edit detected in this request; review the outcome |
 | After last detected edit (review) | main | 64–64 | 1 | $0.01 | no further edit detected in this request; review the outcome |
 | Repeated actions or tool failures | main | 63–63 | 1 | $0.01 | repeated actions after the last edit or repeated tool failures |
 
@@ -406,6 +405,7 @@ In the 52 with a score per step, **$24.65 of $72.09 (34%) was spent after the be
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
+| Repeated actions or tool failures | main | 62–63 | 2 | $0.06 | repeated actions after the last edit or repeated tool failures |
 | Validation | main | 87–87 | 1 | $0.04 | running a test, build or verification command |
 | Validation | main | 85–85 | 1 | $0.04 | running a test, build or verification command |
 | Validation | main | 83–83 | 1 | $0.03 | running a test, build or verification command |
@@ -479,15 +479,13 @@ In the 52 with a score per step, **$24.65 of $72.09 (34%) was spent after the be
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| After last detected edit (review) | main | 38–43 | 6 | $0.03 | no further edit detected in this request; review the outcome |
-| Repeated actions or tool failures | main | 30–32 | 3 | $0.01 | repeated actions after the last edit or repeated tool failures |
-| Repeated actions or tool failures | main | 36–37 | 2 | $0.01 | repeated actions after the last edit or repeated tool failures |
-| After last detected edit (review) | main | 28–29 | 2 | $0.01 | no further edit detected in this request; review the outcome |
-| After last detected edit (review) | main | 35–35 | 1 | $0.00 | no further edit detected in this request; review the outcome |
-| Repeated actions or tool failures | main | 34–34 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 34–42 | 9 | $0.04 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 29–32 | 4 | $0.02 | repeated actions after the last edit or repeated tool failures |
+| After last detected edit (review) | main | 43–43 | 1 | $0.01 | no further edit detected in this request; review the outcome |
 | After last detected edit (review) | main | 26–26 | 1 | $0.00 | no further edit detected in this request; review the outcome |
 | After last detected edit (review) | main | 33–33 | 1 | $0.00 | no further edit detected in this request; review the outcome |
 | Repeated actions or tool failures | main | 27–27 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |
+| After last detected edit (review) | main | 28–28 | 1 | $0.00 | no further edit detected in this request; review the outcome |
 | Validation | main | 25–25 | 1 | $0.00 | running a test, build or verification command |
 | Repeated actions or tool failures | main | 24–24 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |
 
@@ -740,7 +738,15 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
+| Repeated actions or tool failures | main | 33–40 | 8 | $0.03 | repeated actions after the last edit or repeated tool failures |
 | Loop: repeating what was already done | main | 43–45 | 3 | $0.01 | only actions already seen in this request |
+| Repeated actions or tool failures | main | 19–21 | 3 | $0.01 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 49–50 | 2 | $0.01 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 24–25 | 2 | $0.01 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 27–28 | 2 | $0.01 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 12–14 | 3 | $0.00 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 52–52 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 31–31 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |
 
 ## sqlparse--gpt-oss-120b-1-0--1
 
@@ -748,13 +754,12 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Repeated actions or tool failures | main | 34–38 | 5 | $0.01 | repeated actions after the last edit or repeated tool failures |
-| Repeated actions or tool failures | main | 26–28 | 3 | $0.01 | repeated actions after the last edit or repeated tool failures |
-| Repeated actions or tool failures | main | 19–21 | 3 | $0.01 | repeated actions after the last edit or repeated tool failures |
-| Repeated actions or tool failures | main | 42–43 | 2 | $0.01 | repeated actions after the last edit or repeated tool failures |
-| Repeated actions or tool failures | main | 40–40 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |
-| Repeated actions or tool failures | main | 30–30 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |
-| Repeated actions or tool failures | main | 32–32 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 30–38 | 9 | $0.02 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 40–43 | 4 | $0.01 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 25–28 | 4 | $0.01 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 18–21 | 4 | $0.01 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 45–45 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 23–23 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |
 | Repeated actions or tool failures | main | 14–14 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |
 | Repeated actions or tool failures | main | 11–11 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |
 | Repeated actions or tool failures | main | 6–6 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |

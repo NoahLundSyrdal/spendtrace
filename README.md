@@ -58,15 +58,15 @@ hidden tests were run after every model call, so each step has a score the agent
 
 - **34% of spend ($24.65) came after the session had reached its best score.** 18 of the 52
   sessions ended below their own best.
-- **The log-only detector flags $0.97 and puts $11.97 in review.** Of the flagged spend,
-  $0.85 came after the best score (88% precision, 3% recall). This misses most spending
+- **The log-only detector flags $1.16 and puts $11.92 in review.** Of the flagged spend,
+  $1.04 came after the best score (89.6% precision, 4.2% recall). This misses most spending
   after the best score. The score is a proxy for progress and can miss useful checks.
 - **Stopping after 12 steps without new file content** would have saved 15% of spend
   and lowered the mean score from 49.2% to 48.0%. At 16 steps the savings fall to 7%
   and the mean score reaches 48.2%.
 
-For single Bash calls in `steps.jsonl`, the reader can recover the command purpose and
-exit status from a sibling `transcript.jsonl` when the index and command hash match.
+For single tool calls in `steps.jsonl`, the reader can recover shell activity, exit status
+and unknown-tool errors from a sibling `transcript.jsonl` when the index and command hash match.
 This lets the benchmark recognize checks, waits and shell edits. The detector never
 reads hidden scores.
 
@@ -140,13 +140,20 @@ consecutive. After the last edit, three repeats among at least five tool calls
 also qualify even when separated by other work. Only the repeated calls count.
 Recognized checks, waits and follow-up starts are excluded.
 
+When a tool is explicitly unavailable after the last edit or in a request with
+no edits, changing its arguments still counts as a retry. For failed single-file
+`grep` and `rg` searches, the detector groups variants that change line numbers,
+context flags or a leading `^` in the pattern. A successful search resets the
+group. Simple searches of `.log`, `.out` and `.jsonl` files count as monitoring.
+Quiet searches and tests wrapped in `timeout` count as validation.
+
 Every call belongs to at most one finding. JSON reports separate `monitoring_usd`,
 `validation_usd`, `follow_up_usd`, `review_usd` and `wasted_usd` (possible waste).
 `follow_up_count` includes requests that began with a check or wait. The dollar
 figure for follow-ups covers only the first response outside those two categories.
 Older converted logs may lack these signals. Rerun against the original logs for best results.
 
-Codex repeats require matching tool arguments and, when recorded, matching results
+Ordinary Codex repeats require matching tool arguments and, when recorded, matching results
 after removing timing and chunk metadata. Recognition is heuristic. A useful retry
 may produce identical output, and a changing timestamp may hide a repeated check.
 

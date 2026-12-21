@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass, field
 
 from . import prices
 from .guard import Marker
-from .model import OTHER, Session, Step
+from .model import OTHER, RUN, Session, Step
 
 CONFIRMED = ("after_done", "loop", "retry")
 REVIEW = ("dead_end", "stall")
@@ -65,9 +65,19 @@ def _retries(steps: list[Step], writes: list[int], minimum: int, threshold: int)
             if local.mark(step)[1]:
                 repeats.append(i)
 
-        # A failed tool invocation may vary its malformed arguments. For shell
-        # exits, require the same command so unrelated nonzero exits don't add up.
+        # Display flags don't change the query. Keep distinct files, tools and
+        # patterns separate, and reset the group on a successful search.
         signature = tuple((a.kind, a.target, a.digest) for a in step.actions)
+        single = step.actions[0] if len(step.actions) == 1 else None
+        if single and single.kind == RUN and single.target.startswith("search:"):
+            signature = (RUN, single.target)
+        if single and single.kind == OTHER and i >= start:
+            # Changing arguments cannot make an unavailable tool exist.
+            missing = ("unavailable", single.target)
+            if step.unavailable:
+                signature = missing
+            else:
+                failures.pop(missing, None)
         if all(a.kind == OTHER and a.target.endswith("_failed") for a in step.actions):
             key = tuple(a.target for a in step.actions)
         elif step.failed:

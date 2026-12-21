@@ -10,7 +10,7 @@
 | zai.glm-4.7 | 9 | $16.59 | 65% | $5.49 | 33% | 4 |
 | all | 52 | $72.09 | 49% | $24.65 | 34% | |
 
-Log-only findings flag $0.97. $0.85 of that is after the best score: precision 88%, recall 3%.
+Log-only findings flag $1.16. $1.04 of that is after the best score: precision 90%, recall 4%.
 
 | Stop rule | Sessions stopped | Saved | Share of spend | Sessions with a lower score | Mean score as run | Mean score if stopped |
 |---|---:|---:|---:|---:|---:|---:|

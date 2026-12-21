@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from .. import prices
-from ..model import RUN, Session, Step, digest
+from ..model import OTHER, RUN, Session, Step, digest, unknown_tool
 from . import shell
 
 
@@ -21,12 +21,18 @@ def _restore_commands(path: Path, steps: list[Step]) -> None:
                 if len(step.actions) != 1:
                     continue
                 action = step.actions[0]
-                if action.kind != RUN or action.target != "bash":
+                if action.kind != OTHER and (action.kind != RUN or action.target != "bash"):
                     continue
                 try:
                     row = json.loads(line)
                     call, = row["calls"]
                     result, = row["results"]
+                    if action.kind == OTHER:
+                        if (row["index"] == step.index and call["name"] == action.target
+                                and action.target and unknown_tool(result) == action.target
+                                and digest(json.dumps(call["input"], sort_keys=True)) == action.digest):
+                            step.failed = step.unavailable = True
+                        continue
                     cmd = call["input"]["command"]
                     if (row["index"] != step.index or call["name"] != "bash"
                             or not isinstance(cmd, str) or digest(cmd) != action.digest

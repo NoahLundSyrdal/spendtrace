@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .. import prices
-from ..model import OTHER, READ, WRITE, Action, Session, Step, digest
+from ..model import OTHER, READ, WRITE, Action, Session, Step, digest, unknown_tool
 from . import shell
 
 WRITE_TOOLS = {"Write", "Edit", "MultiEdit", "NotebookEdit"}
@@ -57,7 +57,8 @@ def read(path: Path, price_table=None, **_) -> Session:
                 for block in content:
                     if isinstance(block, dict) and block.get("type") == "tool_result" and block.get("tool_use_id"):
                         body = digest(json.dumps(block.get("content"), sort_keys=True))
-                        results[block["tool_use_id"]] = (bool(block.get("is_error")), body)
+                        unknown = unknown_tool(block.get("content"))
+                        results[block["tool_use_id"]] = (bool(block.get("is_error")), body, unknown)
             if (isinstance(content, str) and content.strip()) or (
                 isinstance(content, list) and any(isinstance(b, dict) and b.get("type") == "text" for b in content)
             ):
@@ -94,7 +95,9 @@ def read(path: Path, price_table=None, **_) -> Session:
         ids = calls.get(key, [])
         if ids and all(cid in results for cid in ids):
             s.failed = all(results[cid][0] for cid in ids)
-            s.repeat_key = digest(json.dumps([[a.digest for a in s.actions], [results[cid] for cid in ids]]))
+            if s.failed and len(ids) == len(s.actions) == 1 and s.actions[0].kind == OTHER:
+                s.unavailable = bool(results[ids[0]][2] and results[ids[0]][2] == s.actions[0].target)
+            s.repeat_key = digest(json.dumps([[a.digest for a in s.actions], [results[cid][:2] for cid in ids]]))
         long = min(hour[key], s.cache_write_tokens)
         s.usd = prices.cost(table, s.model, s.in_tokens, s.out_tokens, s.cache_read_tokens, s.cache_write_tokens - long)
         if s.usd is not None and long:

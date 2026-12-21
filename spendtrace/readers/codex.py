@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 from .. import prices
-from ..model import OTHER, RUN, Action, Session, Step, digest
+from ..model import OTHER, RUN, Action, Session, Step, digest, unknown_tool
 from . import shell, wrappers
 from .claude_code import _time
 
@@ -96,6 +96,7 @@ def read(path: Path, price_table=None, **_) -> Session:
             results[p["call_id"]] = (
                 digest(text), bool(_TEST_RESULT.search(text)),
                 bool(re.match(r"Process exited with code [1-9]\d*\b", text.strip())),
+                unknown_tool(text),
             )
     failures = []
     fingerprints = []
@@ -120,8 +121,10 @@ def read(path: Path, price_table=None, **_) -> Session:
             model = payload.get("model") or model
         elif kind == "response_item" and payload.get("type") in ("function_call", "custom_tool_call", "local_shell_call"):
             actions = _call(payload, helpers)
-            result, tested, failed = results.get(payload.get("call_id"), ("", False, False))
-            failures.append(failed)
+            result, tested, failed, unknown = results.get(payload.get("call_id"), ("", False, False, ""))
+            unavailable = bool(unknown and unknown == payload.get("name") and len(actions) == 1
+                               and actions[0].kind == OTHER)
+            failures.append((failed or unavailable, unavailable))
             fingerprints.append((_fingerprint(payload), result))
             # A test summary corroborates wrapped commands with setup or cleanup.
             code = payload.get("input") or payload.get("arguments") or ""
@@ -149,7 +152,8 @@ def read(path: Path, price_table=None, **_) -> Session:
                     cache_read_tokens=cached, cache_write_tokens=usage.get("cache_write_input_tokens", 0), actions=pending, follow_up=new_request)
         new_request = False
         if fingerprints:
-            step.failed = all(failures)
+            step.failed = all(failed for failed, _ in failures)
+            step.unavailable = len(failures) == 1 and failures[0][1]
             failures = []
             step.repeat_key = digest(json.dumps(fingerprints))
             fingerprints = []

@@ -7,6 +7,7 @@ command that changes files some other way (a script, a formatter) is still seen 
 from __future__ import annotations
 
 import re
+import shlex
 
 from ..model import RUN, WRITE, Action, digest
 
@@ -21,7 +22,8 @@ _TEE = re.compile(r"\btee\s+(?:-a\s+)?[\"']?([\w./~+-]+)")
 
 # Anchor patterns at the start of a command, so "echo pytest" remains ordinary work.
 _VALIDATE = re.compile(
-    r"^(?:(?:uv run|poetry run|npx|python[\d.]* -m)\s+)*(?:pytest|unittest|jest|vitest|"
+    r"^(?:grep|rg) (?:-q|--quiet)\b|^(?:timeout \d+[smhd]?\s+)?"
+    r"(?:(?:uv run|poetry run|npx|python[\d.]* -m)\s+)*(?:pytest|unittest|jest|vitest|"
     r"mypy|pyright|ruff check|eslint|tsc --noEmit|go (?:test|vet)|cargo (?:test|check|clippy)|"
     r"(?:npm|pnpm|bun|yarn)(?: run)? (?:test|lint|typecheck|check|build)|make (?:test|check)|"
     r"git diff --check|gh pr checks|(?:\./)?scripts/check\.sh)\b")
@@ -45,6 +47,34 @@ def _purpose(text: str) -> str:
     return "validation" if "validation" in kinds else "monitoring" if kinds else "shell"
 
 
+def _search_target(command: str) -> str:
+    """Group plain searches differing only in context, line numbers or anchors."""
+    if not command.startswith(("grep ", "rg ")) or any(c in command for c in "|;&$<>\n`"):
+        return ""
+    try:
+        args = shlex.split(command)
+    except ValueError:
+        return ""
+    tool, *args = args
+    pos = 0
+    while pos < len(args) and args[pos].startswith("-"):
+        flag = args[pos]
+        pos += 1
+        if flag in ("-A", "-B", "-C") and pos < len(args) and args[pos].isdigit():
+            pos += 1
+        elif not re.fullmatch(r"-n|-[ABC]\d+", flag):
+            return ""
+    args = args[pos:]
+    if len(args) != 2 or not re.fullmatch(r"[\w./-]+", args[1]):
+        return ""
+    if args[1].endswith((".log", ".out", ".jsonl")):
+        return "monitoring"  # May be polling a growing log.
+    pattern = args[0].removeprefix("^")
+    if not pattern:
+        return ""
+    return "search:" + digest("\0".join([tool, pattern, args[1]]))
+
+
 def actions(command: str) -> list[Action]:
     body = digest(command)
     if "*** Begin Patch" in command:
@@ -57,4 +87,4 @@ def actions(command: str) -> list[Action]:
         return [Action(WRITE, t, body) for t in dict.fromkeys(targets)]
     if _IN_PLACE.search(text):
         return [Action(WRITE, "in-place edit", body)]
-    return [Action(RUN, _purpose(text), body)]
+    return [Action(RUN, _search_target(command) or _purpose(text), body)]
