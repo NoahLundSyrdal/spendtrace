@@ -15,6 +15,7 @@ _REDIRECT = re.compile(r"(?<![0-9&>])>>?\s*(?![&>])[\"']?([\w./~+-]+)")
 _IN_PLACE = re.compile(r"\b(?:sed|perl)\s+(?:-\w+\s+)*-\w*i\b")
 _HEREDOC = re.compile(r"(<<-?\s*['\"]?(\w+)['\"]?[^\n]*)\n.*?\n\2\b", re.S)  # keep the line that opens it, drop the body
 _QUOTED_CODE = re.compile(r"'[^']*\s[^']*'|\"[^\"]*\s[^\"]*\"")  # a quoted string with spaces is text, not a target
+_PATH_WRITE = re.compile(r"""\bPath\(\s*(['"])([^'"\n]+)\1\s*\)\.write_(?:text|bytes)\s*\(""")
 _TEE = re.compile(r"\btee\s+(?:-a\s+)?[\"']?([\w./~+-]+)")
 
 
@@ -22,8 +23,10 @@ def actions(command: str) -> list[Action]:
     body = digest(command)
     if "*** Begin Patch" in command:
         return [Action(WRITE, target.strip(), body) for target in _PATCH_FILE.findall(command)] or [Action(WRITE, "patch", body)]
+    # Python snippets in shell heredocs can write files without redirection.
+    paths = [path for _, path in _PATH_WRITE.findall(command)]
     text = _QUOTED_CODE.sub("''", _HEREDOC.sub(r"\1", command))
-    targets = [t for t in _REDIRECT.findall(text) + _TEE.findall(text) if not t.startswith("/dev/")]
+    targets = [t for t in paths + _REDIRECT.findall(text) + _TEE.findall(text) if not t.startswith("/dev/")]
     if targets:
         return [Action(WRITE, t, body) for t in dict.fromkeys(targets)]
     if _IN_PLACE.search(text):

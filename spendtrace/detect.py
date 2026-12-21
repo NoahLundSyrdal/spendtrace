@@ -103,7 +103,7 @@ def profile(session: Session, price_table: dict) -> dict:
     steps = session.steps
     in_usd = 0.0
     for s in steps:
-        p = prices.lookup(price_table, s.model)
+        p = prices.request_rates(price_table, s.model, s.in_tokens + s.cache_read_tokens + s.cache_write_tokens)
         if p and s.usd is not None:
             in_usd += (s.in_tokens * p["in"] + s.cache_read_tokens * p.get("cache_read", p["in"])
                        + s.cache_write_tokens * p.get("cache_write", p["in"])) / 1e6

@@ -11,25 +11,42 @@ from pathlib import Path
 
 from .. import prices
 from ..model import OTHER, Action, Session, Step, digest
-from . import shell
+from . import shell, wrappers
 from .claude_code import _time
 
 SHELL_TOOLS = {"exec_command", "shell", "local_shell", "container.exec", "shell_command"}
 
 
-def _call(payload: dict) -> list[Action]:
+def _call(payload: dict, helpers: dict[str, str]) -> list[Action]:
     name = payload.get("name") or payload.get("type", "")
     raw = payload.get("arguments") or payload.get("input") or ""
     if payload.get("type") == "local_shell_call":
         name, raw = "shell", json.dumps(payload.get("action") or {})
-    if name == "apply_patch":
-        return shell.actions(raw if "*** Begin Patch" in raw else "*** Begin Patch\n" + raw)
-    if name in SHELL_TOOLS:
+    if name.startswith(("functions.", "container.", "mcp__node_repl.", "mcp__cua_repl.")):
+        name = name.rsplit(".", 1)[-1]
+    if isinstance(raw, dict):
+        args, raw = raw, json.dumps(raw, sort_keys=True)
+    else:
         try:
             args = json.loads(raw)
-        except ValueError:
+        except (ValueError, TypeError):
             args = {}
-        command = args.get("cmd") or args.get("command") or raw
+        if not isinstance(args, dict):
+            args = {}
+    if name == "apply_patch":
+        patch = args.get("patch") or args.get("input") or raw
+        return shell.actions("*** Begin Patch\n" + str(patch))
+    direct = args.get("cmd") or args.get("command")
+    if name in {"exec", "js"} and not direct:
+        code = args.get("code") or args.get("input") or raw
+        if isinstance(code, str):
+            actions = wrappers.actions(code, helpers)
+            if actions:
+                return actions
+            if name == "js" or any(x in code for x in ("tools.", "load(", "=>", "await ", "store(")):
+                return [Action(OTHER, name, digest(code))]
+    if name in SHELL_TOOLS or name in {"exec", "js"}:
+        command = direct or raw
         if isinstance(command, list):  # ["bash", "-lc", "..."]
             command = command[-1] if command[:1] in (["bash"], ["/bin/bash"], ["sh"], ["zsh"]) else " ".join(map(str, command))
         return shell.actions(str(command))
@@ -42,6 +59,7 @@ def read(path: Path, price_table=None, **_) -> Session:
     records = any(r.get("type") == "token_usage_record" for r in rows)
     steps: list[Step] = []
     pending: list[Action] = []
+    helpers: dict[str, str] = {}
     model, last_total = "", None
     for row in rows:
         kind, payload = row.get("type"), row.get("payload")
@@ -50,7 +68,7 @@ def read(path: Path, price_table=None, **_) -> Session:
         if kind == "turn_context":
             model = payload.get("model") or model
         elif kind == "response_item" and payload.get("type") in ("function_call", "custom_tool_call", "local_shell_call"):
-            pending += _call(payload)
+            pending += _call(payload, helpers)
         usage = None
         if kind == "token_usage_record":
             usage, model = payload.get("usage"), payload.get("model") or model

@@ -68,7 +68,7 @@ def test_agents_are_judged_separately():
 
 def test_unknown_model_has_no_price():
     assert prices.cost(prices.PRICES, "mystery", 10, 10) is None
-    assert prices.cost(prices.PRICES, "gpt-6.2-sol", 1_000_000, 100_000) == 3.0
+    assert prices.cost(prices.PRICES, "gpt-6.2-sol", 1_000_000, 100_000) == 5.5
 
 
 def claude_line(mid, block, usage, sidechain=False):
@@ -256,6 +256,7 @@ def _home(tmp_path, monkeypatch):
 
 def test_bare_command_reports_on_this_machines_sessions(tmp_path, monkeypatch, capsys):
     _home(tmp_path, monkeypatch)
+    monkeypatch.setattr("spendtrace.cli.time.time", lambda: 1797897600)  # 2026-12-22 UTC
     day = tmp_path / ".codex" / "sessions" / "2026" / "12" / "20"
     day.mkdir(parents=True)
     (day / "rollout-a.jsonl").write_text((FIXTURES / "codex-rollout.jsonl").read_text())
@@ -272,6 +273,7 @@ def test_bare_command_reports_on_this_machines_sessions(tmp_path, monkeypatch, c
 
 def test_bare_command_skips_old_logs_unless_asked(tmp_path, monkeypatch, capsys):
     import os
+    monkeypatch.setattr("spendtrace.cli.time.time", lambda: 1801440000)  # February 2027
     _home(tmp_path, monkeypatch)
     day = tmp_path / ".codex" / "sessions"
     day.mkdir(parents=True)

@@ -79,9 +79,25 @@ def lookup(table, model: str) -> dict[str, float] | None:
     return price
 
 
+# OpenAI standard tier, https://developers.openai.com/api/docs/pricing
+_LONG_CONTEXT = {"gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"}
+
+
+def request_rates(table, model: str, input_tokens: int):
+    """Select rates for the entire request, including tokens served from cache."""
+    p = lookup(table, model)
+    if p is None or input_tokens <= 272_000:
+        return p
+    # A custom price is a final rate, just as for Bedrock regional pricing.
+    base = _match(_LISTED["models"], model)
+    if base in _LONG_CONTEXT and p is _LISTED["models"][base]:
+        return {k: v * (1.5 if k == "out" else 2) for k, v in p.items()}
+    return p
+
+
 def cost(table, model: str, in_tokens: int, out_tokens: int, cache_read: int = 0, cache_write: int = 0) -> float | None:
     """`in_tokens` excludes cached tokens; those are passed separately."""
-    p = lookup(table, model)
+    p = request_rates(table, model, in_tokens + cache_read + cache_write)
     if p is None:
         return None
     return (

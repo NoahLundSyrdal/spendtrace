@@ -19,8 +19,12 @@ pip install spendtrace-cli
 spendtrace
 ```
 
-With no arguments it reads `~/.claude/projects` and `~/.codex/sessions` from the last 30 days and
-prints a report like this (from `examples/`, one agent rebuilding a library in 225 calls):
+With no arguments it reads `~/.claude/projects`, `~/.codex/sessions` and
+`~/.codex/archived_sessions`. It counts calls in the last 30 days using each call's timestamp.
+Only undated calls fall back to the file modification time. Use `--days 0` for all history.
+Explicit paths default to all history unless you specify `--days`.
+
+It prints a report like this (from `examples/`, one agent rebuilding a library in 225 calls):
 
 ```
 **$6.51 of $36.44 (18%) showed no change in the logs**, across 2 session(s).
@@ -145,9 +149,18 @@ Claude Code's `Bash` tool and Codex's shell tool change files through commands. 
 output redirects, `tee` and `sed -i` are counted as file writes; a script or formatter that changes
 files is seen as a plain command.
 
+Codex's `exec` and `js` wrappers are inspected as text. Spendtrace recognizes literal shell
+commands, patches, common JavaScript file operations and simple stored command helpers.
+It never executes the logged code. Dynamic commands and external work such as deployment
+or browser actions can be missed. Review flagged calls before treating them as savings.
+
 Prices are per million tokens at list price: `spendtrace/prices.json` holds Anthropic and OpenAI
 models (from LiteLLM's price table, regenerate with `python tools/update_prices.py`), and
 `spendtrace/prices.py` adds eight models at Amazon Bedrock prices.
+
+For GPT-6.3 Astra, GPT-6.2 Astra and Sol, GPT-6.1 Terra and GPT-6 Luna, requests above
+272,000 input tokens including cached tokens use [OpenAI standard long-context rates](https://developers.openai.com/api/docs/pricing)
+for the whole request. Custom prices are used as supplied.
 
 For supported Claude models, regional Bedrock profiles such as
 `us.anthropic.claude-haiku-4-5-20251001-v1:0` use the regional standard rates for input,

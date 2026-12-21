@@ -15,8 +15,10 @@ from .model import Session
 def default_dirs() -> list[Path]:
     """Where Claude Code and Codex keep their session logs on this machine."""
     home = Path.home()
+    codex = Path(os.environ.get("CODEX_HOME") or home / ".codex")
     dirs = [Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude") / "projects",
-            Path(os.environ.get("CODEX_HOME") or home / ".codex") / "sessions"]
+            codex / "sessions",
+            codex / "archived_sessions"]
     return [d for d in dirs if d.is_dir()]
 
 
@@ -28,8 +30,8 @@ def _load(args) -> list[Session]:
         p = Path(a)
         found += [(f, False) for f in sorted(p.rglob("*.jsonl"))] if p.is_dir() else [(p, True)]
     days = getattr(args, "days", None)
-    if days:
-        found = [(f, explicit) for f, explicit in found if explicit or f.stat().st_mtime >= time.time() - days * 86400]
+    now = time.time()
+    cutoff = now - (days or 0) * 86400
     sessions = []
     for path, explicit in found:
         try:
@@ -39,6 +41,10 @@ def _load(args) -> list[Session]:
                 raise
             continue
         s = readers.READERS[fmt].read(path, price_table=table, ledger=args.ledger, model=args.model)
+        if days:
+            # Keep original indexes so outcome checkpoints still refer to the same calls.
+            mtime = path.stat().st_mtime
+            s.steps = [step for step in s.steps if cutoff <= (step.t or mtime) <= now]
         if s.steps:
             s.path = path
             sessions.append(s)
@@ -72,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
         p = sub.choices[name]
         p.add_argument("--outcomes", nargs="+", help="outcome files, or directories searched for outcomes.json*")
         p.add_argument("--json", action="store_true", help="print JSON instead of Markdown")
-        p.add_argument("--days", type=int, help="only logs changed in the last N days "
+        p.add_argument("--days", type=int, help="only calls in the last N days (0: all) "
                        "(default: 30 when no logs are named, otherwise all)")
     rp = sub.choices["report"]
     rp.add_argument("--pass-score", type=float, default=1.0, help="a session passes at this score (default 1.0)")
