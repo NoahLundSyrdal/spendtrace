@@ -43,6 +43,8 @@ def read(path: Path, price_table=None, **_) -> Session:
     table = price_table or prices.PRICES
     merged: dict[str, Step] = {}
     hour: dict[str, int] = {}  # cache writes kept for an hour cost twice the input price, not 1.25 times
+    calls = {}
+    results = {}
     new_request = False
     for n, line in enumerate(open(path)):
         if not line.strip():
@@ -51,6 +53,11 @@ def read(path: Path, price_table=None, **_) -> Session:
         msg = row.get("message")
         if row.get("type") == "user" and isinstance(msg, dict) and not row.get("isMeta"):
             content = msg.get("content")
+            if isinstance(content, list):
+                for block in content:
+                    if isinstance(block, dict) and block.get("type") == "tool_result" and block.get("tool_use_id"):
+                        body = digest(json.dumps(block.get("content"), sort_keys=True))
+                        results[block["tool_use_id"]] = (bool(block.get("is_error")), body)
             if (isinstance(content, str) and content.strip()) or (
                 isinstance(content, list) and any(isinstance(b, dict) and b.get("type") == "text" for b in content)
             ):
@@ -81,8 +88,13 @@ def read(path: Path, price_table=None, **_) -> Session:
         for block in content if isinstance(content, list) else []:
             if isinstance(block, dict) and block.get("type") == "tool_use":
                 step.actions += _actions(block)
+                calls.setdefault(key, []).append(block.get("id"))
     steps = list(merged.values())
     for key, s in merged.items():
+        ids = calls.get(key, [])
+        if ids and all(cid in results for cid in ids):
+            s.failed = all(results[cid][0] for cid in ids)
+            s.repeat_key = digest(json.dumps([[a.digest for a in s.actions], [results[cid] for cid in ids]]))
         long = min(hour[key], s.cache_write_tokens)
         s.usd = prices.cost(table, s.model, s.in_tokens, s.out_tokens, s.cache_read_tokens, s.cache_write_tokens - long)
         if s.usd is not None and long:

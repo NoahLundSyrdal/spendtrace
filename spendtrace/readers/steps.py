@@ -2,10 +2,45 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from .. import prices
-from ..model import Session, Step
+from ..model import RUN, Session, Step, digest
+from . import shell
+
+
+def _restore_commands(path: Path, steps: list[Step]) -> None:
+    """Recover shell purposes and exit status from paired tool logs, never scores."""
+    transcript = path.with_name("transcript.jsonl")
+    if path.name != "steps.jsonl" or not transcript.is_file():
+        return
+    try:
+        with transcript.open() as stream:
+            for step, line in zip(steps, stream):
+                if len(step.actions) != 1:
+                    continue
+                action = step.actions[0]
+                if action.kind != RUN or action.target != "bash":
+                    continue
+                try:
+                    row = json.loads(line)
+                    call, = row["calls"]
+                    result, = row["results"]
+                    cmd = call["input"]["command"]
+                    if (row["index"] != step.index or call["name"] != "bash"
+                            or not isinstance(cmd, str) or digest(cmd) != action.digest
+                            or not isinstance(result, str)):
+                        continue
+                except (ValueError, KeyError, TypeError):
+                    continue
+                step.actions = shell.actions(cmd)
+                step.repeat_key = digest(cmd + "\0" + result)
+                status = result.split("\n")[-1]
+                if re.fullmatch(r"\[exit -?[1-9][0-9]*\]", status):
+                    step.failed = True
+    except (OSError, UnicodeError):
+        return
 
 
 def read(path: Path, price_table=None, **_) -> Session:
@@ -17,4 +52,5 @@ def read(path: Path, price_table=None, **_) -> Session:
             if s.usd is None:
                 s.usd = prices.cost(table, s.model, s.in_tokens, s.out_tokens, s.cache_read_tokens, s.cache_write_tokens)
             out.append(s)
+    _restore_commands(path, out)
     return Session(path.stem, out)

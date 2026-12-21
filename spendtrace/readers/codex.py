@@ -93,7 +93,11 @@ def read(path: Path, price_table=None, **_) -> Session:
         if (row.get("type") == "response_item" and isinstance(p, dict) and p.get("call_id")
                 and p.get("type") in {"function_call_output", "custom_tool_call_output"}):
             text = _result(p.get("output"))
-            results[p["call_id"]] = (digest(text), bool(_TEST_RESULT.search(text)))
+            results[p["call_id"]] = (
+                digest(text), bool(_TEST_RESULT.search(text)),
+                bool(re.match(r"Process exited with code [1-9]\d*\b", text.strip())),
+            )
+    failures = []
     fingerprints = []
     steps: list[Step] = []
     pending: list[Action] = []
@@ -109,13 +113,15 @@ def read(path: Path, price_table=None, **_) -> Session:
                 or (kind == "event_msg" and payload.get("type") == "user_message")):
             new_request = bool(steps)
             pending = []
+            failures = []
             fingerprints = []
         if kind == "turn_context":
             context_turn = payload.get("turn_id")
             model = payload.get("model") or model
         elif kind == "response_item" and payload.get("type") in ("function_call", "custom_tool_call", "local_shell_call"):
             actions = _call(payload, helpers)
-            result, tested = results.get(payload.get("call_id"), ("", False))
+            result, tested, failed = results.get(payload.get("call_id"), ("", False, False))
+            failures.append(failed)
             fingerprints.append((_fingerprint(payload), result))
             # A test summary corroborates wrapped commands with setup or cleanup.
             code = payload.get("input") or payload.get("arguments") or ""
@@ -143,6 +149,8 @@ def read(path: Path, price_table=None, **_) -> Session:
                     cache_read_tokens=cached, cache_write_tokens=usage.get("cache_write_input_tokens", 0), actions=pending, follow_up=new_request)
         new_request = False
         if fingerprints:
+            step.failed = all(failures)
+            failures = []
             step.repeat_key = digest(json.dumps(fingerprints))
             fingerprints = []
         step.usd = prices.cost(table, model, step.in_tokens, step.out_tokens, step.cache_read_tokens, step.cache_write_tokens)

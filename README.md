@@ -24,14 +24,14 @@ Explicit paths default to all history unless you specify `--days`.
 It prints a report like this (from `examples/`, one agent rebuilding a library in 225 calls):
 
 ```
-**$1.52 of $36.44 (4%) flagged for possible waste**, across 2 session(s).
+**$3.14 of $36.44 (9%) flagged for possible waste**, across 2 session(s).
 
-Review $7.73 · Monitoring $0.00 · Validation $0.00 · Follow-up starts outside checks and waits $0.00
+Review $6.11 · Monitoring $0.00 · Validation $0.00 · Follow-up starts outside checks and waits $0.00
 
 | Session | Spend | Flagged | Share | Steps | To review |
 |---|---:|---:|---:|---:|---:|
-| networkx-single-rounds-1-120.steps | $20.25 | $1.52 | 7% | 11 of 120 | $1.19 |
-| networkx-single-rounds-121-225.steps | $16.19 | $0.00 | 0% | 0 of 105 | $6.54 |
+| networkx-single-rounds-1-120.steps | $20.25 | $1.93 | 10% | 14 of 120 | $0.79 |
+| networkx-single-rounds-121-225.steps | $16.19 | $1.21 | 7% | 9 of 105 | $5.32 |
 ```
 
 To try it without any logs of your own, clone the repo and run `spendtrace examples/`.
@@ -66,13 +66,17 @@ hidden tests were run after every model call, so each step has a score the agent
 
 - **34% of spend ($24.65) came after the session had reached its best score.** 18 of the 52
   sessions ended below their own best.
-- **The log-only detector flags $0.14 and puts $22.84 in review.** Only $0.09 of
-  the flags fall after the best score. This covers less than 1% of the spend after
-  that point. Use outcome scores when available to see regressions that logs miss.
-- **A stop rule from logs alone recovers part of it.** Stopping after 12 steps without new file
-  content would have saved 28% of spend and lowered the mean score from 49.2% to 47.2%; at 16 steps
-  it saves 15% for a drop to 48.1%. Stopping exactly at the best score would save 34%, and needs
-  the score.
+- **The log-only detector flags $0.97 and puts $11.97 in review.** Of the flagged spend,
+  $0.85 came after the best score (88% precision, 3% recall). This misses most spending
+  after the best score. The score is a proxy for progress and can miss useful checks.
+- **Stopping after 12 steps without new file content** would have saved 15% of spend
+  and lowered the mean score from 49.2% to 48.0%. At 16 steps the savings fall to 7%
+  and the mean score reaches 48.2%.
+
+For single Bash calls in `steps.jsonl`, the reader can recover the command purpose and
+exit status from a sibling `transcript.jsonl` when the index and command hash match.
+This lets the benchmark recognize checks, waits and shell edits. The detector never
+reads hidden scores.
 
 | Model | Sessions | Spend | Mean final score | Spent after best score |
 |---|---:|---:|---:|---:|
@@ -134,8 +138,15 @@ The stop rule also resets, and replay excludes later requests from its savings.
 | `follow_up` | First response to a subsequent request, unless classified above | Activity |
 | `after_done` | Other calls after the log marked the request finished | Flag |
 | `loop` | At least 3 consecutive calls repeating earlier actions in the request | Flag |
+| `retry` | Repeated failures or interrupted repeats after the last edit | Flag |
 | `dead_end` | At least 5 remaining calls after the last detected edit in the request | Review |
 | `stall` | At least 10 remaining calls between detected edits | Review |
+
+A retry finding needs at least three failed attempts at the same command or failed
+tool type. It excludes the first failure. Before a later edit, failures must be
+consecutive. After the last edit, three repeats among at least five tool calls
+also qualify even when separated by other work. Only the repeated calls count.
+Recognized checks, waits and follow-up starts are excluded.
 
 Every call belongs to at most one finding. JSON reports separate `monitoring_usd`,
 `validation_usd`, `follow_up_usd`, `review_usd` and `wasted_usd` (possible waste).
@@ -187,7 +198,7 @@ The most specific match wins. Unlisted models appear in the report with zero cos
 ## Example
 
 `examples/` holds one agent rebuilding a 111,000-line library in 225 calls for $36.44, as two log
-files. The sample report in `examples/report.md` flags $1.52 (4%) and lists $7.73 for review.
+files. The sample report in `examples/report.md` flags $3.14 (9%) and lists $6.11 for review.
 
 ## What it cannot see
 

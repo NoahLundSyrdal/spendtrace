@@ -6,9 +6,9 @@ from dataclasses import asdict, dataclass, field
 
 from . import prices
 from .guard import Marker
-from .model import Session, Step
+from .model import OTHER, Session, Step
 
-CONFIRMED = ("after_done", "loop")
+CONFIRMED = ("after_done", "loop", "retry")
 REVIEW = ("dead_end", "stall")
 ACTIVITY = {
     "monitoring": "waiting for a job or checking status",
@@ -47,6 +47,49 @@ def _runs(flags: list[bool]) -> list[tuple[int, int]]:
     return out
 
 
+def _retries(steps: list[Step], writes: list[int], minimum: int, threshold: int) -> set[int]:
+    """Only flag the attempts themselves, never the investigation between them."""
+    start = writes[-1] + 1 if writes else 0
+    local = Marker()
+    repeats = []
+    failures = defaultdict(list)
+    attempts = 0
+    flagged = set()
+    for i, step in enumerate(steps):
+        if step.done:
+            break
+        if step.activity or not step.actions:
+            continue
+        if i >= start:
+            attempts += 1
+            if local.mark(step)[1]:
+                repeats.append(i)
+
+        # A failed tool invocation may vary its malformed arguments. For shell
+        # exits, require the same command so unrelated nonzero exits don't add up.
+        signature = tuple((a.kind, a.target, a.digest) for a in step.actions)
+        if all(a.kind == OTHER and a.target.endswith("_failed") for a in step.actions):
+            key = tuple(a.target for a in step.actions)
+        elif step.failed:
+            key = signature
+        else:
+            failures.pop(signature, None)
+            continue
+        group = failures[key]
+        if group and group[-1] < start and (i >= start or i != group[-1] + 1):
+            group.clear()
+        group.append(i)
+        if len(group) == threshold:
+            flagged.update(group[1:])  # the initial failure is information
+        elif len(group) > threshold:
+            flagged.add(i)
+
+    # Before any edit, require explicit errors. Read-only exploration is common.
+    if writes and attempts >= minimum and len(repeats) >= threshold:
+        flagged.update(repeats)
+    return flagged
+
+
 def analyse(session: Session, min_dead_end: int = 5, min_loop: int = 3, min_stall: int = 10) -> list[Finding]:
     requests: dict[tuple[str, int], list[Step]] = defaultdict(list)
     request = 0
@@ -78,6 +121,11 @@ def analyse(session: Session, min_dead_end: int = 5, min_loop: int = 3, min_stal
                   "no further edit detected in this request; review the outcome")
             claim("stall", [writes[0] < i < writes[-1] and not p for i, p in enumerate(progress)],
                   min_stall, "between detected edits; may be investigation")
+
+        notes["retry"] = "repeated actions after the last edit or repeated tool failures"
+        for i in _retries(steps, writes, min_dead_end, min_loop):
+            if labels[i] in ("", "dead_end"):
+                labels[i] = "retry"
 
         for kind in notes:
             for a, b in _runs([label == kind for label in labels]):

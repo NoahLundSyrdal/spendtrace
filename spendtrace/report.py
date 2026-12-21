@@ -10,6 +10,7 @@ LABEL = {
     "monitoring": "Monitoring",
     "validation": "Validation",
     "follow_up": "Follow-up request",
+    "retry": "Repeated actions or tool failures",
     "loop": "Loop: repeating what was already done",
     "stall": "Stall (to review)",
 }

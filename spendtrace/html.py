@@ -5,9 +5,9 @@ from html import escape
 
 from .report import activity_summary
 
-COLOUR = {"monitoring": "#007d87", "validation": "#4759ba", "follow_up": "#8454a6",
+COLOUR = {"retry": "#91204d", "monitoring": "#007d87", "validation": "#4759ba", "follow_up": "#8454a6",
           "after_done": "#b42318", "dead_end": "#d9480f", "loop": "#c2255c", "stall": "#e9b949", "": "#c9d1d9"}
-NAME = {"monitoring": "monitoring", "validation": "validation", "follow_up": "follow-up start",
+NAME = {"retry": "repeated attempts", "monitoring": "monitoring", "validation": "validation", "follow_up": "follow-up start",
         "after_done": "after the task was marked finished", "dead_end": "after last edit (review)", "loop": "loop",
         "stall": "stall (to review)", "": "no finding"}
 CSS = """

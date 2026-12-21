@@ -36,6 +36,8 @@ class Step:
     follow_up: bool = False  # first response to a new user request
     repeat_key: str = ""  # optional fingerprint of tool arguments and results
 
+    failed: bool = False  # all tool calls explicitly failed
+
     @property
     def activity(self) -> str:
         """Classify only pure checks or waits. Mixed work keeps its write/repeat signals."""

@@ -27,8 +27,8 @@ class Marker:
             self.seen.clear()
             self.responses.clear()
         seen = self.seen[step.agent]
-        sigs = [(a.kind, a.target, a.digest) for a in step.actions]
-        progress = any(sig[0] == WRITE and sig not in seen for sig in sigs)
+        sigs = [(a.kind, a.target, a.digest, step.failed) for a in step.actions]
+        progress = not step.failed and any(sig[0] == WRITE and sig not in seen for sig in sigs)
         repeat = bool(sigs) and all(sig in seen for sig in sigs)
         if step.repeat_key:
             response = (step.agent, step.repeat_key)
