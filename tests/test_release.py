@@ -47,7 +47,7 @@ def test_codex_wrappers(tmp_path):
 
 
 def test_codex_repeated_wrapped_commands_ignore_display_titles(tmp_path):
-    calls = [(None, js('await tools.exec_command({cmd: "git status"})', str(n))) for n in range(4)]
+    calls = [(None, js('await tools.exec_command({cmd: "cat README.md"})', str(n))) for n in range(4)]
     assert detect.analyse(rollout(tmp_path / "repeat.jsonl", calls))[0].indexes == [1, 2, 3]
 
 

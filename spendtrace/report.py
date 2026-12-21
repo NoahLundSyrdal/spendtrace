@@ -1,12 +1,15 @@
 from __future__ import annotations
 
-from .detect import CONFIRMED, Finding
+from .detect import ACTIVITY, CONFIRMED, REVIEW, Finding
 from .guard import Marker
 from .model import Session
 
 LABEL = {
     "after_done": "Work after the task was marked finished",
-    "dead_end": "Dead end: spend after the last file change",
+    "dead_end": "After last detected edit (review)",
+    "monitoring": "Monitoring",
+    "validation": "Validation",
+    "follow_up": "Follow-up request",
     "loop": "Loop: repeating what was already done",
     "stall": "Stall (to review)",
 }
@@ -18,13 +21,15 @@ def _money(x: float) -> str:
 
 def summarise(session: Session, findings: list[Finding], prof: dict) -> dict:
     wasted = sum(f.usd for f in findings if f.kind in CONFIRMED)
-    review = sum(f.usd for f in findings if f.kind not in CONFIRMED)
+    review = sum(f.usd for f in findings if f.kind in REVIEW)
     return {
         "session": session.name,
         **prof,
         "wasted_usd": wasted,
         "wasted_share": wasted / prof["usd"] if prof["usd"] else None,
         "review_usd": review,
+        **{kind + "_usd": sum(f.usd for f in findings if f.kind == kind) for kind in ACTIVITY},
+        "follow_up_count": sum(s.follow_up for s in session.steps),
         "wasted_steps": sum(f.steps for f in findings if f.kind in CONFIRMED),
         "findings": [f.to_dict() for f in findings],
     }
@@ -96,6 +101,12 @@ def replay_markdown(rows: list[dict], idle: int, repeats: int) -> str:
     return "\n".join(out) + "\n"
 
 
+def activity_summary(summaries: list[dict]) -> str:
+    fields = [("review", "Review"), ("monitoring", "Monitoring"), ("validation", "Validation"),
+              ("follow_up", "Follow-up starts outside checks and waits")]
+    return " · ".join(f"{label} {_money(sum(s.get(k + '_usd', 0) for s in summaries))}" for k, label in fields)
+
+
 def markdown(summaries: list[dict], top: int = 0) -> str:
     out = ["# spendtrace report", ""]
     total = sum(s["usd"] for s in summaries)
@@ -105,9 +116,10 @@ def markdown(summaries: list[dict], top: int = 0) -> str:
         out += [f"No price is known for {', '.join(unknown) or 'some models'}; those calls are counted as $0. "
                 "Add prices with --prices FILE.", ""]
     share = f" ({wasted / total:.0%})" if total else ""
-    out += [f"**{_money(wasted)} of {_money(total)}{share} showed no change in the logs**, across {len(summaries)} session(s).", ""]
+    out += [f"**{_money(wasted)} of {_money(total)}{share} flagged for possible waste**, across {len(summaries)} session(s).", ""]
+    out += [activity_summary(summaries), ""]
     if len(summaries) > 1:
-        out += ["| Session | Spend | No change | Share | Steps | To review |", "|---|---:|---:|---:|---:|---:|"]
+        out += ["| Session | Spend | Flagged | Share | Steps | To review |", "|---|---:|---:|---:|---:|---:|"]
         ranked = sorted(summaries, key=lambda s: (-s["wasted_usd"], -s["usd"]))
         for s in ranked[:top or None]:
             sh = f"{s['wasted_share']:.0%}" if s["wasted_share"] is not None else "n/a"

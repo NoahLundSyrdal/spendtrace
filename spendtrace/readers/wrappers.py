@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from ..model import READ, WRITE, Action, digest
+from ..model import READ, RUN, WRITE, Action, digest
 from . import shell
 
 # Skip quoted examples and comments. Retain the source offsets of literal arguments.
@@ -13,6 +13,7 @@ _FILE = re.compile(r"\b(writeFile|appendFile|readFile)(?:Sync)?\s*\(\s*$")
 _STORE = re.compile(r"\bstore\s*\(\s*$")
 _HELPER = re.compile(r"\beval\s*\(\s*load\s*\(\s*$")
 _CALL = re.compile(r"\b(exec_command|apply_patch|execSync|exec)\s*\(\s*$")
+_POLL = re.compile(r"""\btools\.write_stdin\(\s*\{[^{}]*\bchars\s*:\s*(?:""|'')[^{}]*\}\s*\)""")
 _ESCAPES = {"n": "\n", "r": "\r", "t": "\t", "\\": "\\", '"': '"', "'": "'", "`": "`"}
 
 
@@ -36,15 +37,21 @@ def actions(code: str, helpers: dict[str, str]) -> list[Action]:
             name = _value(last[0])
             if between == "," and _STORE.search(prefix):
                 helpers.pop(name, None)
-                if "tools.exec_command(" in value:
+                if _POLL.search(value) and value.count("tools.") == 1:
+                    helpers[name] = "monitoring"
+                elif "tools.exec_command(" in value:
                     helpers[name] = "exec_command"
                 elif "tools.apply_patch(" in value:
                     helpers[name] = "apply_patch"
             elif re.fullmatch(r"\)\s*\)\s*\(", between) and _HELPER.search(prefix):
                 kind = helpers.get(name)
+        if _HELPER.search(before) and helpers.get(value) == "monitoring":
+            out.append(Action(RUN, "monitoring", digest(code)))
         last = match
         file_call = _FILE.search(before)
         call = _CALL.search(before)
+        if kind == "monitoring":
+            continue
         if file_call:
             op = READ if file_call[1] == "readFile" else WRITE
             out.append(Action(op, value, digest(code) if op == WRITE else digest(value)))
@@ -52,4 +59,6 @@ def actions(code: str, helpers: dict[str, str]) -> list[Action]:
             if kind == "apply_patch" or (call and call[1] == "apply_patch"):
                 value = "*** Begin Patch\n" + value
             out.extend(shell.actions(value))
+    if not out and _POLL.search(code) and code.count("tools.") == 1 and "store(" not in code:
+        out.append(Action(RUN, "monitoring", digest(code)))
     return out

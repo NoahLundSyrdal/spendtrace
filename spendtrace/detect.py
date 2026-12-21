@@ -1,15 +1,4 @@
-"""Find spend that bought no change. Every step lands in at most one finding, so findings add up.
-
-A step makes progress when it writes file content this agent has not written before.
-A step is a repeat when everything it does (same command, same read, same content) was
-already done earlier by the same agent.
-
-Kinds, in the order a step is claimed:
-  after_done   steps after the log said the task was finished
-  dead_end     the steps after an agent's last progress, when the session ends there
-  loop         a run of repeat steps
-  stall        a long run without progress in the middle of a session (to review, not counted as waste)
-"""
+"""Assign each model call to at most one finding within its own request."""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -19,7 +8,13 @@ from . import prices
 from .guard import Marker
 from .model import Session, Step
 
-CONFIRMED = ("after_done", "dead_end", "loop")
+CONFIRMED = ("after_done", "loop")
+REVIEW = ("dead_end", "stall")
+ACTIVITY = {
+    "monitoring": "waiting for a job or checking status",
+    "validation": "running a test, build or verification command",
+    "follow_up": "first response to a subsequent request",
+}
 
 
 @dataclass
@@ -53,48 +48,46 @@ def _runs(flags: list[bool]) -> list[tuple[int, int]]:
 
 
 def analyse(session: Session, min_dead_end: int = 5, min_loop: int = 3, min_stall: int = 10) -> list[Finding]:
-    by_agent: dict[str, list[Step]] = defaultdict(list)
+    requests: dict[tuple[str, int], list[Step]] = defaultdict(list)
+    request = 0
     for s in session.steps:
-        by_agent[s.agent].append(s)
+        if s.follow_up:
+            request += 1
+        requests[s.agent, request].append(s)
     findings: list[Finding] = []
-    for agent, steps in by_agent.items():
+    for (agent, _), steps in requests.items():
         marker = Marker()
         progress, repeat = map(list, zip(*(marker.mark(s) for s in steps)))
-        claimed = [False] * len(steps)
+        labels = [s.activity for s in steps]
+        notes = dict(ACTIVITY)
 
-        def claim(kind: str, a: int, b: int, note: str) -> None:
-            part = [s for i, s in enumerate(steps[a : b + 1], a) if not claimed[i]]
-            if not part:
-                return
-            for i in range(a, b + 1):
-                claimed[i] = True
-            findings.append(
-                Finding(
+        def claim(kind: str, flags: list[bool], minimum: int, note: str) -> None:
+            notes[kind] = note
+            for a, b in _runs([flag and not labels[i] for i, flag in enumerate(flags)]):
+                if b - a + 1 >= minimum:
+                    labels[a:b + 1] = [kind] * (b - a + 1)
+
+        done = next((i for i, s in enumerate(steps) if s.done), None)
+        if done is not None:
+            claim("after_done", [i > done for i in range(len(steps))], 1,
+                  f"the log marks the task finished at step {steps[done].index}")
+        claim("loop", repeat, min_loop, "only actions already seen in this request")
+        writes = [i for i, changed in enumerate(progress) if changed]
+        if writes:
+            claim("dead_end", [i > writes[-1] for i in range(len(steps))], min_dead_end,
+                  "no further edit detected in this request; review the outcome")
+            claim("stall", [writes[0] < i < writes[-1] and not p for i, p in enumerate(progress)],
+                  min_stall, "between detected edits; may be investigation")
+
+        for kind in notes:
+            for a, b in _runs([label == kind for label in labels]):
+                part = steps[a:b + 1]
+                findings.append(Finding(
                     kind, agent, part[0].index, part[-1].index, len(part),
                     sum(s.usd or 0.0 for s in part),
                     sum(s.in_tokens + s.out_tokens + s.cache_read_tokens + s.cache_write_tokens for s in part),
-                    note, [s.index for s in part],
-                )
-            )
-
-        done_at = next((i for i, s in enumerate(steps) if s.done), None)
-        if done_at is not None and done_at < len(steps) - 1:
-            claim("after_done", done_at + 1, len(steps) - 1, f"the log marks the task finished at step {steps[done_at].index}")
-
-        last = max((i for i, p in enumerate(progress) if p), default=None)
-        if last is not None and len(steps) - 1 - last >= min_dead_end:
-            claim("dead_end", last + 1, len(steps) - 1, f"no new file content after step {steps[last].index}; the session ends here")
-
-        for a, b in _runs(repeat):
-            if b - a + 1 >= min_loop:
-                claim("loop", a, b, "each step only repeats commands, reads or writes already made")
-
-        first = next((i for i, p in enumerate(progress) if p), None)
-        if first is not None:
-            idle = [not p and i > first and not claimed[i] for i, p in enumerate(progress)]
-            for a, b in _runs(idle):
-                if b - a + 1 >= min_stall:
-                    claim("stall", a, b, "no new file content, then work resumes; may be legitimate investigation")
+                    notes[kind], [s.index for s in part],
+                ))
     return sorted(findings, key=lambda f: -f.usd)
 
 

@@ -1,12 +1,9 @@
 # spendtrace
 
-Shows how much of your AI coding agent bill bought nothing. It reads the session logs that Claude
-Code and Codex already keep on your machine and reports the calls made after the work stopped
-changing: after the last file was written, repeating commands already run, or after the task was
-marked finished. Nothing is uploaded; it has no dependencies and makes no network calls.
-
-Not for you if you want a billing dashboard: it prices tokens at list price, so on a subscription
-plan the dollar figures are what the same calls would cost through the API, not what you paid.
+Spendtrace reads local Claude Code and Codex logs and estimates API list costs.
+It flags possible repeated work, separates monitoring and validation, and starts a
+fresh analysis when you ask for a follow-up. It has no dependencies and makes no
+network calls. Subscription bills and actual savings can differ from these estimates.
 
 ## Quickstart
 
@@ -27,12 +24,14 @@ Explicit paths default to all history unless you specify `--days`.
 It prints a report like this (from `examples/`, one agent rebuilding a library in 225 calls):
 
 ```
-**$6.51 of $36.44 (18%) showed no change in the logs**, across 2 session(s).
+**$1.52 of $36.44 (4%) flagged for possible waste**, across 2 session(s).
 
-| Session | Spend | No change | Share | Steps | To review |
+Review $7.73 · Monitoring $0.00 · Validation $0.00 · Follow-up starts outside checks and waits $0.00
+
+| Session | Spend | Flagged | Share | Steps | To review |
 |---|---:|---:|---:|---:|---:|
-| networkx-single-rounds-121-225.steps | $16.19 | $3.32 | 21% | 23 of 105 | $3.21 |
-| networkx-single-rounds-1-120.steps | $20.25 | $3.18 | 16% | 22 of 120 | $0.00 |
+| networkx-single-rounds-1-120.steps | $20.25 | $1.52 | 7% | 11 of 120 | $1.19 |
+| networkx-single-rounds-121-225.steps | $16.19 | $0.00 | 0% | 0 of 105 | $6.54 |
 ```
 
 To try it without any logs of your own, clone the repo and run `spendtrace examples/`.
@@ -53,7 +52,7 @@ spendtrace convert path/to/logs --out out/       # rewrite logs in the common st
 flowchart LR
     Logs["session logs (*.jsonl)"] --> Readers["readers: claude-code, codex, rounds, steps"]
     Prices["prices.json + --prices"] --> Readers
-    Readers --> Detect["detect: after_done, dead_end, loop, stall"]
+    Readers --> Detect["detect: activity, flags and review"]
     Outcomes["--outcomes (optional)"] --> Report
     Detect --> Report["report: Markdown, JSON, HTML"]
     Readers --> Guard["guard: stop rule, replay"]
@@ -67,8 +66,9 @@ hidden tests were run after every model call, so each step has a score the agent
 
 - **34% of spend ($24.65) came after the session had reached its best score.** 18 of the 52
   sessions ended below their own best.
-- **The log-only findings flag 18% of spend ($12.78).** 73% of what they flag is after the best
-  score (precision); they cover 38% of the spend after the best score (recall).
+- **The log-only detector flags $0.14 and puts $22.84 in review.** Only $0.09 of
+  the flags fall after the best score. This covers less than 1% of the spend after
+  that point. Use outcome scores when available to see regressions that logs miss.
 - **A stop rule from logs alone recovers part of it.** Stopping after 12 steps without new file
   content would have saved 28% of spend and lowered the mean score from 49.2% to 47.2%; at 16 steps
   it saves 15% for a drop to 48.1%. Stopping exactly at the best score would save 34%, and needs
@@ -123,18 +123,29 @@ with scores per step, what it would have cost in score.
 
 ## What it reports
 
-Each model call is one step. A step makes progress when it writes file content the agent has not
-written before. A step is a repeat when everything it does was already done earlier.
+Each model call is one step. The detector resets its history at each subsequent
+user request or Codex turn change. A tool result alone does not start a request.
+The stop rule also resets, and replay excludes later requests from its savings.
 
-| Finding | Meaning | Counted as waste |
+| Finding | Meaning | Treatment |
 |---|---|---|
-| `after_done` | steps after the log marked the task finished | yes |
-| `dead_end` | 5 or more steps after an agent's last new file content, when the session ends there | yes |
-| `loop` | 3 or more consecutive repeat steps | yes |
-| `stall` | 10 or more steps without new file content, after which work resumes | no, listed for review |
+| `monitoring` | Recognized waits, empty process polls and status checks | Activity |
+| `validation` | Recognized tests, builds, lint or verification commands | Activity |
+| `follow_up` | First response to a subsequent request, unless classified above | Activity |
+| `after_done` | Other calls after the log marked the request finished | Flag |
+| `loop` | At least 3 consecutive calls repeating earlier actions in the request | Flag |
+| `dead_end` | At least 5 remaining calls after the last detected edit in the request | Review |
+| `stall` | At least 10 remaining calls between detected edits | Review |
 
-Every step belongs to at most one finding, so the amounts add up. The report also gives the share
-of spend that is input tokens and how much input came from cache.
+Every call belongs to at most one finding. JSON reports separate `monitoring_usd`,
+`validation_usd`, `follow_up_usd`, `review_usd` and `wasted_usd` (possible waste).
+`follow_up_count` includes requests that began with a check or wait. The dollar
+figure for follow-ups covers only the first response outside those two categories.
+Older converted logs may lack these signals. Rerun against the original logs for best results.
+
+Codex repeats require matching tool arguments and, when recorded, matching results
+after removing timing and chunk metadata. Recognition is heuristic. A useful retry
+may produce identical output, and a changing timestamp may hide a repeated check.
 
 ## Log formats
 
@@ -176,16 +187,15 @@ The most specific match wins. Unlisted models appear in the report with zero cos
 ## Example
 
 `examples/` holds one agent rebuilding a 111,000-line library in 225 calls for $36.44, as two log
-files. `examples/report.md` is the output: $6.51 (18%) showed no change in the logs, and a further
-$3.21 is listed for review.
+files. The sample report in `examples/report.md` flags $1.52 (4%) and lists $7.73 for review.
 
 ## What it cannot see
 
 - **Wrong work, without an outcome.** A session that writes new files every step and produces
   nothing usable shows no log finding. In `results/`, one session scored 28% at step 7, kept
   writing for 80 more calls and ended at 0%; only `--outcomes` shows that.
-- **Useful steps without writes.** Reading and testing before the last write is never flagged;
-  a final verification pass longer than 5 steps is.
+- **Useful steps without writes.** Some checks run through scripts or remote tools
+  that the detector cannot recognize. A long gap between edits can be legitimate work.
 - **Agents without ids.** In the `rounds` format, agents that share a prompt and run side by side
   cannot be separated, so use it for single-agent traces.
 

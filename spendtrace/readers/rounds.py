@@ -15,7 +15,8 @@ import json
 from pathlib import Path
 
 from .. import prices
-from ..model import RUN, WRITE, Action, Session, Step, digest
+from ..model import WRITE, Action, Session, Step, digest
+from . import shell
 
 
 def _ledger(path: str | None) -> list[dict]:
@@ -50,7 +51,7 @@ def read(path: Path, price_table=None, ledger: str | None = None, model: str = "
             for name, body in (files.items() if isinstance(files, dict) else []):
                 s.actions.append(Action(WRITE, name, digest(str(body))))
             if reply.get("check"):
-                s.actions.append(Action(RUN, "check", digest(str(reply["check"]))))
+                s.actions.extend(shell.actions(str(reply["check"])))
             s.done = bool(reply.get("done"))
             if s.done:
                 generation[head] = generation.get(head, 0) + 1

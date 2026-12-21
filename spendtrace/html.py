@@ -3,8 +3,12 @@ from __future__ import annotations
 
 from html import escape
 
-COLOUR = {"after_done": "#b42318", "dead_end": "#d9480f", "loop": "#c2255c", "stall": "#e9b949", "": "#c9d1d9"}
-NAME = {"after_done": "after the task was marked finished", "dead_end": "dead end", "loop": "loop",
+from .report import activity_summary
+
+COLOUR = {"monitoring": "#007d87", "validation": "#4759ba", "follow_up": "#8454a6",
+          "after_done": "#b42318", "dead_end": "#d9480f", "loop": "#c2255c", "stall": "#e9b949", "": "#c9d1d9"}
+NAME = {"monitoring": "monitoring", "validation": "validation", "follow_up": "follow-up start",
+        "after_done": "after the task was marked finished", "dead_end": "after last edit (review)", "loop": "loop",
         "stall": "stall (to review)", "": "no finding"}
 CSS = """
 body{font:14px/1.45 system-ui,sans-serif;margin:32px auto;max-width:1100px;padding:0 20px;color:#1f2328}
@@ -50,13 +54,14 @@ def render(summaries: list[dict]) -> str:
     total = sum(s["usd"] for s in summaries)
     wasted = sum(s["wasted_usd"] for s in summaries)
     lead = f"<b>{_money(wasted)} of {_money(total)}" + (f" ({wasted / total:.0%})" if total else "") + \
-           f"</b> showed no change in the logs, across {len(summaries)} session(s)."
+           f"</b> flagged for possible waste, across {len(summaries)} session(s)."
+    lead += "<br>" + escape(activity_summary(summaries))
     tracked = [s for s in summaries if s.get("outcome") and s["outcome"]["after_best_usd"] is not None]
     if tracked:
         after, spend = sum(s["outcome"]["after_best_usd"] for s in tracked), sum(s["usd"] for s in tracked)
         if spend:
             lead += f" Against outcomes, <b>{_money(after)} of {_money(spend)} ({after / spend:.0%})</b> was spent after the best score was reached."
-    legend = "".join(f'<span><i style="background:{COLOUR[k]}"></i>{NAME[k]}</span>' for k in ("", "dead_end", "loop", "after_done", "stall"))
+    legend = "".join(f'<span><i style="background:{COLOUR[k]}"></i>{NAME[k]}</span>' for k in NAME)
     legend += '<span><i style="background:#1a7f37;height:3px"></i>wrote new file content</span><span><i style="background:#0969da;height:2px"></i>score</span>'
     out = [f"<!doctype html><meta charset=utf-8><title>spendtrace report</title><style>{CSS}</style>",
            f"<h1>spendtrace report</h1><p class=lead>{lead}</p><p class=legend>{legend}</p>",
@@ -64,7 +69,7 @@ def render(summaries: list[dict]) -> str:
     key = lambda s: -((s.get("outcome") or {}).get("after_best_usd") or s["wasted_usd"])  # noqa: E731
     for s in sorted(summaries, key=key):
         o = s.get("outcome")
-        meta = f"{s['steps']} calls, {_money(s['usd'])}; {_money(s['wasted_usd'])} showed no change in the logs"
+        meta = f"{s['steps']} calls, {_money(s['usd'])}; {_money(s['wasted_usd'])} flagged for possible waste"
         if o:
             if o["score"] is not None:
                 meta += f"; final score {o['score']:.0%}"

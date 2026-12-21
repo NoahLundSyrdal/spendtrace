@@ -31,7 +31,7 @@ def test_short_tail_is_not_flagged():
 
 def test_rewriting_identical_content_is_not_progress():
     steps = [step(0, w("a", "1"))] + [step(i, w("a", "1")) for i in range(1, 7)]
-    assert kinds(detect.analyse(Session("s", steps))) == [("dead_end", 1, 6)]
+    assert kinds(detect.analyse(Session("s", steps))) == [("loop", 1, 6)]
 
 
 def test_loop_in_the_middle_and_steps_counted_once():
@@ -107,7 +107,7 @@ def test_rounds_reader_prices_from_ledger(tmp_path):
     s = readers.read(tmp_path / "run.jsonl", ledger=str(tmp_path / "ledger.jsonl"))
     assert s.usd == 4.0
     f = detect.analyse(s)
-    assert kinds(f) == [("dead_end", 2, 7)] and f[0].usd == 3.0
+    assert kinds(f) == [("validation", 2, 7)] and f[0].usd == 3.0
 
 
 def test_cli_convert_then_report_round_trips(tmp_path, capsys):
@@ -117,7 +117,8 @@ def test_cli_convert_then_report_round_trips(tmp_path, capsys):
     assert main(["convert", str(tmp_path / "run.jsonl"), "--model", "gpt-6.2-sol", "--out", str(tmp_path / "o")]) == 0
     assert main(["report", str(tmp_path / "o"), "--json"]) == 0
     out = json.loads(capsys.readouterr().out)
-    assert out[0]["wasted_steps"] == 6 and out[0]["steps"] == 7
+    assert out[0]["wasted_steps"] == 0 and out[0]["steps"] == 7
+    assert out[0]["review_usd"] > 0 and out[0]["findings"][0]["steps"] == 6
 
 
 def test_bedrock_names_are_priced_and_near_names_are_not():

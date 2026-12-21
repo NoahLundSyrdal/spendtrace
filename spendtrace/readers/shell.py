@@ -19,6 +19,32 @@ _PATH_WRITE = re.compile(r"""\bPath\(\s*(['"])([^'"\n]+)\1\s*\)\.write_(?:text|b
 _TEE = re.compile(r"\btee\s+(?:-a\s+)?[\"']?([\w./~+-]+)")
 
 
+# Anchor patterns at the start of a command, so "echo pytest" remains ordinary work.
+_VALIDATE = re.compile(
+    r"^(?:(?:uv run|poetry run|npx|python[\d.]* -m)\s+)*(?:pytest|unittest|jest|vitest|"
+    r"mypy|pyright|ruff check|eslint|tsc --noEmit|go (?:test|vet)|cargo (?:test|check|clippy)|"
+    r"(?:npm|pnpm|bun|yarn)(?: run)? (?:test|lint|typecheck|check|build)|make (?:test|check)|"
+    r"git diff --check|gh pr checks|(?:\./)?scripts/check\.sh)\b")
+_MONITOR = re.compile(
+    r"^(?:sleep|wait|watch|tail|ps|pgrep|squeue|nvidia-smi|gh run (?:list|view|watch)|"
+    r"kubectl (?:get|logs|rollout status)|docker (?:ps|logs)|git status)\b")
+
+
+def _purpose(text: str) -> str:
+    kinds = set()
+    for part in re.split(r"&&|\|\||[;\n]", text):
+        cmd = re.sub(r"^(?:[A-Za-z_]\w*=\S+\s+)+", "", part.strip())
+        if not cmd or cmd.startswith(("cd ", "export ", "set -", "#")):
+            continue
+        if _VALIDATE.match(cmd):
+            kinds.add("validation")
+        elif _MONITOR.match(cmd):
+            kinds.add("monitoring")
+        else:
+            return "shell"
+    return "validation" if "validation" in kinds else "monitoring" if kinds else "shell"
+
+
 def actions(command: str) -> list[Action]:
     body = digest(command)
     if "*** Begin Patch" in command:
@@ -31,4 +57,4 @@ def actions(command: str) -> list[Action]:
         return [Action(WRITE, t, body) for t in dict.fromkeys(targets)]
     if _IN_PLACE.search(text):
         return [Action(WRITE, "in-place edit", body)]
-    return [Action(RUN, "shell", body)]
+    return [Action(RUN, _purpose(text), body)]

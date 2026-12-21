@@ -7,10 +7,11 @@ carrying that response's tokens; the tool calls it made are the `response_item` 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from .. import prices
-from ..model import OTHER, Action, Session, Step, digest
+from ..model import OTHER, RUN, Action, Session, Step, digest
 from . import shell, wrappers
 from .claude_code import _time
 
@@ -33,6 +34,10 @@ def _call(payload: dict, helpers: dict[str, str]) -> list[Action]:
             args = {}
         if not isinstance(args, dict):
             args = {}
+    if name in {"wait", "wait_agent", "sleep", "list_agents"} or (
+        name == "write_stdin" and args.get("chars", "") == ""
+    ):
+        return [Action(RUN, "monitoring", digest(raw))]
     if name == "apply_patch":
         patch = args.get("patch") or args.get("input") or raw
         return shell.actions("*** Begin Patch\n" + str(patch))
@@ -53,22 +58,71 @@ def _call(payload: dict, helpers: dict[str, str]) -> list[Action]:
     return [Action(OTHER, name, digest(raw if isinstance(raw, str) else json.dumps(raw)))]
 
 
+_META = re.compile(r"(?m)^(?:Chunk ID: [\w-]+|Wall time:? [\d.]+ seconds|Original token count: \d+)\n")
+_TEST_COMMAND = re.compile(r"\b(?:pytest|unittest|cargo test|go test|npm test|vitest|jest|pnpm test)\b")
+_TEST_RESULT = re.compile(r"\b(?:\d+ passed|\d+ failed|Ran \d+ tests?|test result: (?:ok|FAILED)|Test Suites:)\b")
+
+
+def _fingerprint(payload: dict) -> str:
+    raw = payload.get("arguments") or payload.get("input") or payload.get("action")
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            pass
+    if isinstance(raw, dict) and "code" in raw:
+        raw = {k: v for k, v in raw.items() if k != "title"}
+    return digest(json.dumps([payload.get("name"), raw], sort_keys=True))
+
+
+def _result(value) -> str:
+    if isinstance(value, list):
+        value = "\n".join(b.get("text", "") if isinstance(b, dict) and b.get("type") == "input_text"
+                          else json.dumps(b, sort_keys=True) for b in value)
+    return _META.sub("", value) if isinstance(value, str) else json.dumps(value, sort_keys=True)
+
+
 def read(path: Path, price_table=None, **_) -> Session:
     table = price_table or prices.PRICES
     rows = [json.loads(line) for line in open(path) if line.strip()]
     records = any(r.get("type") == "token_usage_record" for r in rows)
+    # Results usually arrive after the usage row. Join by call id, never by proximity.
+    results = {}
+    for row in rows:
+        p = row.get("payload")
+        if (row.get("type") == "response_item" and isinstance(p, dict) and p.get("call_id")
+                and p.get("type") in {"function_call_output", "custom_tool_call_output"}):
+            text = _result(p.get("output"))
+            results[p["call_id"]] = (digest(text), bool(_TEST_RESULT.search(text)))
+    fingerprints = []
     steps: list[Step] = []
     pending: list[Action] = []
     helpers: dict[str, str] = {}
     model, last_total = "", None
+    new_request = False
+    turn_id = context_turn = None
     for row in rows:
         kind, payload = row.get("type"), row.get("payload")
         if not isinstance(payload, dict):
             continue
+        if ((kind == "response_item" and payload.get("type") == "message" and payload.get("role") == "user")
+                or (kind == "event_msg" and payload.get("type") == "user_message")):
+            new_request = bool(steps)
+            pending = []
+            fingerprints = []
         if kind == "turn_context":
+            context_turn = payload.get("turn_id")
             model = payload.get("model") or model
         elif kind == "response_item" and payload.get("type") in ("function_call", "custom_tool_call", "local_shell_call"):
-            pending += _call(payload, helpers)
+            actions = _call(payload, helpers)
+            result, tested = results.get(payload.get("call_id"), ("", False))
+            fingerprints.append((_fingerprint(payload), result))
+            # A test summary corroborates wrapped commands with setup or cleanup.
+            code = payload.get("input") or payload.get("arguments") or ""
+            if (tested and isinstance(code, str) and _TEST_COMMAND.search(code)
+                    and not any(a.kind == "write" for a in actions)):
+                actions = [Action(RUN, "validation", digest(code))]
+            pending += actions
         usage = None
         if kind == "token_usage_record":
             usage, model = payload.get("usage"), payload.get("model") or model
@@ -79,10 +133,18 @@ def read(path: Path, price_table=None, **_) -> Session:
                 last_total, usage = info.get("total_token_usage"), info.get("last_token_usage")
         if not usage:
             continue
+        current = payload.get("turn_id") or context_turn
+        if current and turn_id and current != turn_id:
+            new_request = True
+        turn_id = current or turn_id
         cached = usage.get("cached_input_tokens", 0)
         step = Step(index=len(steps), t=_time(row.get("timestamp")), model=model,
                     in_tokens=max(usage.get("input_tokens", 0) - cached, 0), out_tokens=usage.get("output_tokens", 0),
-                    cache_read_tokens=cached, cache_write_tokens=usage.get("cache_write_input_tokens", 0), actions=pending)
+                    cache_read_tokens=cached, cache_write_tokens=usage.get("cache_write_input_tokens", 0), actions=pending, follow_up=new_request)
+        new_request = False
+        if fingerprints:
+            step.repeat_key = digest(json.dumps(fingerprints))
+            fingerprints = []
         step.usd = prices.cost(table, model, step.in_tokens, step.out_tokens, step.cache_read_tokens, step.cache_write_tokens)
         steps.append(step)
         pending = []

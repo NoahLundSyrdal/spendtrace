@@ -33,6 +33,17 @@ class Step:
     actions: list[Action] = field(default_factory=list)
     done: bool = False  # the log says the task was finished at this step
 
+    follow_up: bool = False  # first response to a new user request
+    repeat_key: str = ""  # optional fingerprint of tool arguments and results
+
+    @property
+    def activity(self) -> str:
+        """Classify only pure checks or waits. Mixed work keeps its write/repeat signals."""
+        targets = {a.target for a in self.actions}
+        if targets and all(a.kind == RUN for a in self.actions) and targets <= {"monitoring", "validation"}:
+            return "validation" if "validation" in targets else "monitoring"
+        return "follow_up" if self.follow_up else ""
+
     def to_json(self) -> str:
         return json.dumps(asdict(self), separators=(",", ":"))
 

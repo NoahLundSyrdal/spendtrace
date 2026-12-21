@@ -43,11 +43,18 @@ def read(path: Path, price_table=None, **_) -> Session:
     table = price_table or prices.PRICES
     merged: dict[str, Step] = {}
     hour: dict[str, int] = {}  # cache writes kept for an hour cost twice the input price, not 1.25 times
+    new_request = False
     for n, line in enumerate(open(path)):
         if not line.strip():
             continue
         row = json.loads(line)
         msg = row.get("message")
+        if row.get("type") == "user" and isinstance(msg, dict) and not row.get("isMeta"):
+            content = msg.get("content")
+            if (isinstance(content, str) and content.strip()) or (
+                isinstance(content, list) and any(isinstance(b, dict) and b.get("type") == "text" for b in content)
+            ):
+                new_request = bool(merged)
         if row.get("type") != "assistant" or not isinstance(msg, dict):
             continue
         if row.get("isApiErrorMessage") or msg.get("model") == "<synthetic>":  # written by the client, not a model call
@@ -57,7 +64,7 @@ def read(path: Path, price_table=None, **_) -> Session:
         if step is None:
             u = msg.get("usage") or {}
             step = merged[key] = Step(
-                index=len(merged),
+                index=len(merged), follow_up=new_request,
                 t=_time(row.get("timestamp")),
                 agent="subagent" if row.get("isSidechain") else "main",
                 model=msg.get("model", ""),
@@ -66,6 +73,7 @@ def read(path: Path, price_table=None, **_) -> Session:
                 cache_read_tokens=u.get("cache_read_input_tokens", 0),
                 cache_write_tokens=u.get("cache_creation_input_tokens", 0),
             )
+            new_request = False
             hour[key] = (u.get("cache_creation") or {}).get("ephemeral_1h_input_tokens", 0)
         else:  # later lines of a streamed message carry the final output count
             step.out_tokens = max(step.out_tokens, (msg.get("usage") or {}).get("output_tokens", 0))

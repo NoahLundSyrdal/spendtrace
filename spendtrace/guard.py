@@ -19,13 +19,21 @@ class Marker:
     """Per agent: did this step write file content not written before, and did it only repeat earlier actions?"""
 
     def __init__(self) -> None:
+        self.responses: set[tuple[str, str]] = set()
         self.seen: dict[str, set[tuple]] = defaultdict(set)
 
     def mark(self, step: Step) -> tuple[bool, bool]:
+        if step.follow_up:
+            self.seen.clear()
+            self.responses.clear()
         seen = self.seen[step.agent]
         sigs = [(a.kind, a.target, a.digest) for a in step.actions]
         progress = any(sig[0] == WRITE and sig not in seen for sig in sigs)
         repeat = bool(sigs) and all(sig in seen for sig in sigs)
+        if step.repeat_key:
+            response = (step.agent, step.repeat_key)
+            repeat = repeat and response in self.responses
+            self.responses.add(response)
         seen.update(sigs)
         return progress, repeat
 
@@ -38,7 +46,13 @@ class Guard:
 
     def observe(self, step: Step) -> str | None:
         """The reason to stop after this step, or None."""
+        if step.follow_up:
+            self.state.clear()
+            self.marker = Marker()
         st = self.state[step.agent]
+        if step.activity in ("validation", "monitoring"):
+            st.update(idle=0, repeats=0, done=st["done"] or step.done)
+            return None
         if st["done"] and self.after_done:
             return "the task was already marked finished"
         progress, repeat = self.marker.mark(step)
@@ -65,16 +79,19 @@ def replay(session: Session, checkpoints: list[tuple[int, float]] | None = None,
     out = {"stop_step": None, "reason": None, "usd": total, "saved_usd": 0.0, "score": None, "final_score": None}
     if scores:
         out["final_score"] = out["score"] = scores[max(scores)]
-    spent = 0.0
-    for step in session.steps:
+    for pos, step in enumerate(session.steps):
         reason = guard.observe(step)
-        if reason == "the task was already marked finished":  # this step would not have run
-            out.update(stop_step=step.index - 1, reason=reason, usd=spent, saved_usd=total - spent)
-            break
-        spent += step.usd or 0.0
-        if reason and step is not session.steps[-1]:
-            out.update(stop_step=step.index, reason=reason, usd=spent, saved_usd=total - spent)
-            break
+        if not reason:
+            continue
+        # A stop applies only until the next user request. Never count a later
+        # request as savings, even if the current request had a long idle tail.
+        start = pos if reason == "the task was already marked finished" else pos + 1
+        if start == len(session.steps) or session.steps[start].follow_up:
+            continue
+        end = next((i for i in range(start + 1, len(session.steps)) if session.steps[i].follow_up), len(session.steps))
+        saved = sum(s.usd or 0.0 for s in session.steps[start:end])
+        out.update(stop_step=session.steps[start - 1].index, reason=reason, usd=total - saved, saved_usd=saved)
+        break
     if out["stop_step"] is not None and scores:
         earlier = [i for i in scores if i <= out["stop_step"]]
         out["score"] = scores[max(earlier)] if earlier else 0.0

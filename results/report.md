@@ -1,114 +1,116 @@
 # spendtrace report
 
-**$12.78 of $72.09 (18%) showed no change in the logs**, across 52 session(s).
+**$0.14 of $72.09 (0%) flagged for possible waste**, across 52 session(s).
 
-| Session | Spend | No change | Share | Steps | To review |
+Review $22.84 · Monitoring $0.00 · Validation $0.00 · Follow-up starts outside checks and waits $0.00
+
+| Session | Spend | Flagged | Share | Steps | To review |
 |---|---:|---:|---:|---:|---:|
-| tinydb--qwen3-coder-next--1 | $1.76 | $1.61 | 92% | 75 of 100 | $0.00 |
-| simpy--qwen3-coder-next--1 | $1.80 | $1.53 | 85% | 66 of 100 | $0.00 |
-| cachetools--qwen3-coder-next--0 | $2.02 | $1.46 | 72% | 46 of 92 | $0.19 |
-| click--qwen3-coder-next--0 | $2.03 | $1.07 | 53% | 32 of 83 | $0.58 |
-| tinydb--glm-4.7--0 | $1.62 | $0.68 | 42% | 22 of 80 | $0.00 |
-| tinydb--kimi-k2.5--0 | $1.59 | $0.65 | 41% | 22 of 78 | $0.00 |
-| simpy--qwen3-coder-next--0 | $1.87 | $0.49 | 26% | 16 of 100 | $0.00 |
-| marshmallow--kimi-k2.5--0 | $2.04 | $0.48 | 23% | 11 of 63 | $0.00 |
-| click--gpt-oss-120b-1-0--0 | $0.75 | $0.43 | 58% | 39 of 100 | $0.00 |
-| sqlparse--qwen3-coder-next--0 | $1.76 | $0.42 | 24% | 14 of 100 | $0.00 |
-| tinydb--glm-4.7--1 | $1.53 | $0.41 | 27% | 13 of 79 | $0.70 |
-| tinydb--gpt-oss-120b-1-0--1 | $0.46 | $0.36 | 77% | 60 of 98 | $0.00 |
-| cachetools--qwen3-coder-next--1 | $1.83 | $0.35 | 19% | 12 of 100 | $0.28 |
-| tinydb--v3.2--0 | $1.56 | $0.33 | 21% | 11 of 82 | $0.00 |
-| cachetools--kimi-k2.5--0 | $2.04 | $0.29 | 14% | 8 of 82 | $0.81 |
-| sqlparse--kimi-k2.5--0 | $2.03 | $0.25 | 12% | 6 of 72 | $0.25 |
-| tinydb--v3.2--1 | $1.63 | $0.23 | 14% | 7 of 80 | $0.42 |
-| cachetools--glm-4.7--1 | $1.68 | $0.23 | 14% | 8 of 100 | $0.70 |
-| simpy--glm-4.7--0 | $2.01 | $0.22 | 11% | 5 of 85 | $0.00 |
-| simpy--glm-4.7--1 | $2.02 | $0.21 | 10% | 6 of 92 | $0.68 |
-| cachetools--gpt-oss-120b-1-0--0 | $0.55 | $0.19 | 35% | 30 of 100 | $0.16 |
-| marshmallow--glm-4.7--0 | $2.00 | $0.19 | 9% | 6 of 90 | $0.23 |
-| sqlparse--glm-4.7--0 | $1.72 | $0.19 | 11% | 7 of 100 | $0.25 |
-| cachetools--kimi-k2.5--1 | $1.28 | $0.18 | 14% | 5 of 48 | $0.57 |
-| sqlparse--v3.2--0 | $1.09 | $0.18 | 16% | 7 of 76 | $0.00 |
-| marshmallow--gpt-oss-120b-1-0--0 | $0.13 | $0.09 | 66% | 21 of 44 | $0.00 |
+| tinydb--gpt-oss-120b-1-0--1 | $0.46 | $0.05 | 12% | 9 of 98 | $0.30 |
+| cachetools--gpt-oss-120b-1-0--0 | $0.55 | $0.05 | 9% | 13 of 100 | $0.28 |
 | cachetools--gpt-oss-120b-1-0--1 | $0.56 | $0.02 | 4% | 10 of 100 | $0.32 |
-| simpy--gpt-oss-120b-1-0--0 | $0.05 | $0.02 | 39% | 8 of 31 | $0.00 |
 | sqlparse--gpt-oss-120b-1-0--0 | $0.14 | $0.01 | 8% | 3 of 55 | $0.00 |
-| cachetools--glm-4.7--0 | $2.01 | $0.00 | 0% | 0 of 94 | $0.00 |
-| cachetools--mistral-large-3-675b-instruct--0 | $0.37 | $0.00 | 0% | 0 of 25 | $0.00 |
-| cachetools--mistral-large-3-675b-instruct--1 | $1.02 | $0.00 | 0% | 0 of 56 | $0.00 |
-| cachetools--v3.2--0 | $2.01 | $0.00 | 0% | 0 of 100 | $0.00 |
-| cachetools--v3.2--1 | $1.40 | $0.00 | 0% | 0 of 72 | $0.56 |
-| click--glm-4.7--0 | $2.01 | $0.00 | 0% | 0 of 91 | $0.59 |
-| click--kimi-k2.5--0 | $2.04 | $0.00 | 0% | 0 of 58 | $0.23 |
-| click--mistral-large-3-675b-instruct--0 | $2.03 | $0.00 | 0% | 0 of 88 | $0.33 |
-| click--v3.2--0 | $0.90 | $0.00 | 0% | 0 of 57 | $0.00 |
-| marshmallow--mistral-large-3-675b-instruct--0 | $0.25 | $0.00 | 0% | 0 of 22 | $0.00 |
-| marshmallow--qwen3-coder-next--0 | $2.02 | $0.00 | 0% | 0 of 93 | $0.36 |
-| marshmallow--v3.2--0 | $1.72 | $0.00 | 0% | 0 of 84 | $0.36 |
-| simpy--gpt-oss-120b-1-0--1 | $0.04 | $0.00 | 0% | 0 of 19 | $0.00 |
-| simpy--kimi-k2.5--0 | $2.03 | $0.00 | 0% | 0 of 72 | $0.44 |
-| simpy--kimi-k2.5--1 | $2.04 | $0.00 | 0% | 0 of 68 | $0.00 |
 | simpy--mistral-large-3-675b-instruct--0 | $2.04 | $0.00 | 0% | 0 of 83 | $0.00 |
+| click--kimi-k2.5--0 | $2.04 | $0.00 | 0% | 0 of 58 | $0.23 |
+| simpy--kimi-k2.5--1 | $2.04 | $0.00 | 0% | 0 of 68 | $0.00 |
+| cachetools--kimi-k2.5--0 | $2.04 | $0.00 | 0% | 0 of 82 | $1.10 |
+| marshmallow--kimi-k2.5--0 | $2.04 | $0.00 | 0% | 0 of 63 | $0.48 |
+| sqlparse--kimi-k2.5--0 | $2.03 | $0.00 | 0% | 0 of 72 | $0.50 |
+| simpy--kimi-k2.5--0 | $2.03 | $0.00 | 0% | 0 of 72 | $0.44 |
+| click--mistral-large-3-675b-instruct--0 | $2.03 | $0.00 | 0% | 0 of 88 | $0.33 |
+| click--qwen3-coder-next--0 | $2.03 | $0.00 | 0% | 0 of 83 | $1.65 |
+| tinydb--kimi-k2.5--1 | $2.02 | $0.00 | 0% | 0 of 86 | $1.14 |
+| cachetools--qwen3-coder-next--0 | $2.02 | $0.00 | 0% | 0 of 92 | $1.65 |
+| marshmallow--qwen3-coder-next--0 | $2.02 | $0.00 | 0% | 0 of 93 | $0.36 |
+| simpy--glm-4.7--1 | $2.02 | $0.00 | 0% | 0 of 92 | $0.89 |
+| click--glm-4.7--0 | $2.01 | $0.00 | 0% | 0 of 91 | $0.59 |
+| tinydb--qwen3-coder-next--0 | $2.01 | $0.00 | 0% | 0 of 98 | $0.00 |
+| simpy--glm-4.7--0 | $2.01 | $0.00 | 0% | 0 of 85 | $0.22 |
+| cachetools--v3.2--0 | $2.01 | $0.00 | 0% | 0 of 100 | $0.00 |
+| cachetools--glm-4.7--0 | $2.01 | $0.00 | 0% | 0 of 94 | $0.00 |
+| marshmallow--glm-4.7--0 | $2.00 | $0.00 | 0% | 0 of 90 | $0.42 |
+| simpy--qwen3-coder-next--0 | $1.87 | $0.00 | 0% | 0 of 100 | $0.49 |
+| cachetools--qwen3-coder-next--1 | $1.83 | $0.00 | 0% | 0 of 100 | $0.62 |
+| simpy--qwen3-coder-next--1 | $1.80 | $0.00 | 0% | 0 of 100 | $1.53 |
+| sqlparse--qwen3-coder-next--0 | $1.76 | $0.00 | 0% | 0 of 100 | $0.42 |
+| tinydb--qwen3-coder-next--1 | $1.76 | $0.00 | 0% | 0 of 100 | $1.61 |
+| marshmallow--v3.2--0 | $1.72 | $0.00 | 0% | 0 of 84 | $0.36 |
+| sqlparse--glm-4.7--0 | $1.72 | $0.00 | 0% | 0 of 100 | $0.44 |
+| cachetools--glm-4.7--1 | $1.68 | $0.00 | 0% | 0 of 100 | $0.93 |
+| tinydb--v3.2--1 | $1.63 | $0.00 | 0% | 0 of 80 | $0.66 |
+| tinydb--glm-4.7--0 | $1.62 | $0.00 | 0% | 0 of 80 | $0.68 |
+| tinydb--kimi-k2.5--0 | $1.59 | $0.00 | 0% | 0 of 78 | $0.65 |
+| tinydb--v3.2--0 | $1.56 | $0.00 | 0% | 0 of 82 | $0.33 |
+| tinydb--glm-4.7--1 | $1.53 | $0.00 | 0% | 0 of 79 | $1.12 |
+| cachetools--v3.2--1 | $1.40 | $0.00 | 0% | 0 of 72 | $0.56 |
+| cachetools--kimi-k2.5--1 | $1.28 | $0.00 | 0% | 0 of 48 | $0.75 |
 | simpy--v3.2--0 | $1.16 | $0.00 | 0% | 0 of 75 | $0.07 |
-| sqlparse--gpt-oss-120b-1-0--1 | $0.08 | $0.00 | 0% | 0 of 48 | $0.00 |
+| tinydb--mistral-large-3-675b-instruct--0 | $1.13 | $0.00 | 0% | 0 of 100 | $0.00 |
+| sqlparse--v3.2--0 | $1.09 | $0.00 | 0% | 0 of 76 | $0.18 |
+| cachetools--mistral-large-3-675b-instruct--1 | $1.02 | $0.00 | 0% | 0 of 56 | $0.00 |
+| click--v3.2--0 | $0.90 | $0.00 | 0% | 0 of 57 | $0.00 |
+| click--gpt-oss-120b-1-0--0 | $0.75 | $0.00 | 0% | 0 of 100 | $0.43 |
+| cachetools--mistral-large-3-675b-instruct--0 | $0.37 | $0.00 | 0% | 0 of 25 | $0.00 |
+| marshmallow--mistral-large-3-675b-instruct--0 | $0.25 | $0.00 | 0% | 0 of 22 | $0.00 |
+| marshmallow--gpt-oss-120b-1-0--0 | $0.13 | $0.00 | 0% | 0 of 44 | $0.09 |
 | sqlparse--mistral-large-3-675b-instruct--0 | $0.12 | $0.00 | 0% | 0 of 23 | $0.00 |
 | tinydb--gpt-oss-120b-1-0--0 | $0.09 | $0.00 | 0% | 0 of 34 | $0.00 |
-| tinydb--kimi-k2.5--1 | $2.02 | $0.00 | 0% | 0 of 86 | $1.14 |
-| tinydb--mistral-large-3-675b-instruct--0 | $1.13 | $0.00 | 0% | 0 of 100 | $0.00 |
-| tinydb--qwen3-coder-next--0 | $2.01 | $0.00 | 0% | 0 of 98 | $0.00 |
+| sqlparse--gpt-oss-120b-1-0--1 | $0.08 | $0.00 | 0% | 0 of 48 | $0.00 |
+| simpy--gpt-oss-120b-1-0--0 | $0.05 | $0.00 | 0% | 0 of 31 | $0.02 |
+| simpy--gpt-oss-120b-1-0--1 | $0.04 | $0.00 | 0% | 0 of 19 | $0.00 |
 
 ## Against outcomes
 
 52 session(s) have an outcome, covering $72.09. 52 did not pass and cost $72.09.
-In the 52 with a score per step, **$24.65 of $72.09 (34%) was spent after the best score was reached**. The log findings above cover $9.27 of that (38%).
+In the 52 with a score per step, **$24.65 of $72.09 (34%) was spent after the best score was reached**. The log findings above cover $0.09 of that (0%).
 
 | Session | Spend | Final score | Best score | Reached at step | Spent after it | Seen in logs |
 |---|---:|---:|---:|---:|---:|---:|
 | click--mistral-large-3-675b-instruct--0 | $2.03 | 0% | 28% | 7 | $1.97 | $0.00 |
-| simpy--glm-4.7--1 | $2.02 | 54% | 61% | 28 | $1.72 | $0.21 |
-| click--qwen3-coder-next--0 | $2.03 | 86% | 86% | 27 | $1.68 | $1.07 |
+| simpy--glm-4.7--1 | $2.02 | 54% | 61% | 28 | $1.72 | $0.00 |
+| click--qwen3-coder-next--0 | $2.03 | 86% | 86% | 27 | $1.68 | $0.00 |
 | simpy--mistral-large-3-675b-instruct--0 | $2.04 | 48% | 65% | 35 | $1.60 | $0.00 |
 | simpy--kimi-k2.5--0 | $2.03 | 45% | 59% | 26 | $1.57 | $0.00 |
-| tinydb--glm-4.7--1 | $1.53 | 72% | 72% | 35 | $1.15 | $0.41 |
-| marshmallow--kimi-k2.5--0 | $2.04 | 91% | 94% | 37 | $1.03 | $0.48 |
+| tinydb--glm-4.7--1 | $1.53 | 72% | 72% | 35 | $1.15 | $0.00 |
+| marshmallow--kimi-k2.5--0 | $2.04 | 91% | 94% | 37 | $1.03 | $0.00 |
 | marshmallow--qwen3-coder-next--0 | $2.02 | 90% | 90% | 62 | $1.03 | $0.00 |
 | cachetools--v3.2--0 | $2.01 | 45% | 48% | 71 | $0.88 | $0.00 |
-| simpy--glm-4.7--0 | $2.01 | 58% | 64% | 63 | $0.83 | $0.22 |
-| cachetools--kimi-k2.5--0 | $2.04 | 38% | 38% | 58 | $0.78 | $0.29 |
-| simpy--qwen3-coder-next--1 | $1.80 | 42% | 60% | 70 | $0.78 | $0.78 |
-| tinydb--glm-4.7--0 | $1.62 | 76% | 76% | 57 | $0.68 | $0.68 |
-| tinydb--kimi-k2.5--0 | $1.59 | 76% | 76% | 55 | $0.65 | $0.65 |
-| simpy--qwen3-coder-next--0 | $1.87 | 60% | 60% | 78 | $0.64 | $0.49 |
-| cachetools--qwen3-coder-next--1 | $1.83 | 33% | 33% | 80 | $0.54 | $0.35 |
+| simpy--glm-4.7--0 | $2.01 | 58% | 64% | 63 | $0.83 | $0.00 |
+| cachetools--kimi-k2.5--0 | $2.04 | 38% | 38% | 58 | $0.78 | $0.00 |
+| simpy--qwen3-coder-next--1 | $1.80 | 42% | 60% | 70 | $0.78 | $0.00 |
+| tinydb--glm-4.7--0 | $1.62 | 76% | 76% | 57 | $0.68 | $0.00 |
+| tinydb--kimi-k2.5--0 | $1.59 | 76% | 76% | 55 | $0.65 | $0.00 |
+| simpy--qwen3-coder-next--0 | $1.87 | 60% | 60% | 78 | $0.64 | $0.00 |
+| cachetools--qwen3-coder-next--1 | $1.83 | 33% | 33% | 80 | $0.54 | $0.00 |
 | cachetools--mistral-large-3-675b-instruct--1 | $1.02 | 27% | 40% | 41 | $0.53 | $0.00 |
-| click--gpt-oss-120b-1-0--0 | $0.75 | 0% | 21% | 51 | $0.52 | $0.43 |
-| sqlparse--glm-4.7--0 | $1.72 | 45% | 46% | 81 | $0.46 | $0.19 |
-| sqlparse--kimi-k2.5--0 | $2.03 | 55% | 55% | 61 | $0.42 | $0.25 |
-| sqlparse--qwen3-coder-next--0 | $1.76 | 33% | 33% | 85 | $0.42 | $0.42 |
-| tinydb--gpt-oss-120b-1-0--1 | $0.46 | 60% | 60% | 28 | $0.40 | $0.36 |
+| click--gpt-oss-120b-1-0--0 | $0.75 | 0% | 21% | 51 | $0.52 | $0.00 |
+| sqlparse--glm-4.7--0 | $1.72 | 45% | 46% | 81 | $0.46 | $0.00 |
+| sqlparse--kimi-k2.5--0 | $2.03 | 55% | 55% | 61 | $0.42 | $0.00 |
+| sqlparse--qwen3-coder-next--0 | $1.76 | 33% | 33% | 85 | $0.42 | $0.00 |
+| tinydb--gpt-oss-120b-1-0--1 | $0.46 | 60% | 60% | 28 | $0.40 | $0.05 |
 | marshmallow--v3.2--0 | $1.72 | 94% | 94% | 71 | $0.37 | $0.00 |
-| tinydb--qwen3-coder-next--1 | $1.76 | 62% | 62% | 87 | $0.33 | $0.33 |
-| tinydb--v3.2--0 | $1.56 | 73% | 73% | 70 | $0.33 | $0.33 |
-| cachetools--glm-4.7--1 | $1.68 | 45% | 45% | 88 | $0.31 | $0.23 |
-| sqlparse--v3.2--0 | $1.09 | 44% | 44% | 63 | $0.30 | $0.18 |
+| tinydb--qwen3-coder-next--1 | $1.76 | 62% | 62% | 87 | $0.33 | $0.00 |
+| tinydb--v3.2--0 | $1.56 | 73% | 73% | 70 | $0.33 | $0.00 |
+| cachetools--glm-4.7--1 | $1.68 | 45% | 45% | 88 | $0.31 | $0.00 |
+| sqlparse--v3.2--0 | $1.09 | 44% | 44% | 63 | $0.30 | $0.00 |
 | cachetools--mistral-large-3-675b-instruct--0 | $0.37 | 24% | 35% | 14 | $0.27 | $0.00 |
-| tinydb--v3.2--1 | $1.63 | 75% | 75% | 71 | $0.27 | $0.23 |
+| tinydb--v3.2--1 | $1.63 | 75% | 75% | 71 | $0.27 | $0.00 |
 | tinydb--kimi-k2.5--1 | $2.02 | 78% | 78% | 78 | $0.26 | $0.00 |
 | marshmallow--mistral-large-3-675b-instruct--0 | $0.25 | 0% | 0% | never scored | $0.25 | $0.00 |
 | cachetools--gpt-oss-120b-1-0--1 | $0.56 | 44% | 50% | 85 | $0.20 | $0.00 |
-| marshmallow--glm-4.7--0 | $2.00 | 92% | 92% | 83 | $0.19 | $0.19 |
-| cachetools--kimi-k2.5--1 | $1.28 | 54% | 54% | 42 | $0.18 | $0.18 |
-| cachetools--gpt-oss-120b-1-0--0 | $0.55 | 43% | 43% | 79 | $0.16 | $0.16 |
+| marshmallow--glm-4.7--0 | $2.00 | 92% | 92% | 83 | $0.19 | $0.00 |
+| cachetools--kimi-k2.5--1 | $1.28 | 54% | 54% | 42 | $0.18 | $0.00 |
+| cachetools--gpt-oss-120b-1-0--0 | $0.55 | 43% | 43% | 79 | $0.16 | $0.02 |
 | sqlparse--gpt-oss-120b-1-0--0 | $0.14 | 0% | 0% | never scored | $0.14 | $0.01 |
 | click--kimi-k2.5--0 | $2.04 | 90% | 90% | 55 | $0.11 | $0.00 |
 | cachetools--glm-4.7--0 | $2.01 | 52% | 52% | 90 | $0.11 | $0.00 |
-| marshmallow--gpt-oss-120b-1-0--0 | $0.13 | 85% | 85% | 22 | $0.09 | $0.09 |
+| marshmallow--gpt-oss-120b-1-0--0 | $0.13 | 85% | 85% | 22 | $0.09 | $0.00 |
 | sqlparse--gpt-oss-120b-1-0--1 | $0.08 | 0% | 0% | never scored | $0.08 | $0.00 |
 | tinydb--qwen3-coder-next--0 | $2.01 | 72% | 72% | 95 | $0.08 | $0.00 |
 | cachetools--v3.2--1 | $1.40 | 41% | 41% | 69 | $0.06 | $0.00 |
-| simpy--gpt-oss-120b-1-0--0 | $0.05 | 0% | 0% | never scored | $0.05 | $0.02 |
+| simpy--gpt-oss-120b-1-0--0 | $0.05 | 0% | 0% | never scored | $0.05 | $0.00 |
 | sqlparse--mistral-large-3-675b-instruct--0 | $0.12 | 10% | 10% | 17 | $0.04 | $0.00 |
-| cachetools--qwen3-coder-next--0 | $2.02 | 46% | 46% | 90 | $0.04 | $0.04 |
+| cachetools--qwen3-coder-next--0 | $2.02 | 46% | 46% | 90 | $0.04 | $0.00 |
 | simpy--gpt-oss-120b-1-0--1 | $0.04 | 0% | 0% | never scored | $0.04 | $0.00 |
 | click--glm-4.7--0 | $2.01 | 91% | 91% | 89 | $0.03 | $0.00 |
 | simpy--v3.2--0 | $1.16 | 23% | 23% | 73 | $0.03 | $0.00 |
@@ -129,9 +131,9 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 29–54 | 26 | $0.41 | no new file content, then work resumes; may be legitimate investigation |
-| Stall (to review) | main | 62–76 | 15 | $0.29 | no new file content, then work resumes; may be legitimate investigation |
-| Dead end: spend after the last file change | main | 92–99 | 8 | $0.23 | no new file content after step 91; the session ends here |
+| Stall (to review) | main | 29–54 | 26 | $0.41 | between detected edits; may be investigation |
+| Stall (to review) | main | 62–76 | 15 | $0.29 | between detected edits; may be investigation |
+| After last detected edit (review) | main | 92–99 | 8 | $0.23 | no further edit detected in this request; review the outcome |
 
 ## cachetools--gpt-oss-120b-1-0--0
 
@@ -139,11 +141,12 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 80–99 | 20 | $0.16 | no new file content after step 79; the session ends here |
-| Stall (to review) | main | 62–74 | 13 | $0.10 | no new file content, then work resumes; may be legitimate investigation |
-| Stall (to review) | main | 27–40 | 14 | $0.07 | no new file content, then work resumes; may be legitimate investigation |
-| Loop: repeating what was already done | main | 20–26 | 7 | $0.02 | each step only repeats commands, reads or writes already made |
-| Loop: repeating what was already done | main | 14–16 | 3 | $0.01 | each step only repeats commands, reads or writes already made |
+| After last detected edit (review) | main | 86–99 | 14 | $0.12 | no further edit detected in this request; review the outcome |
+| Stall (to review) | main | 62–74 | 13 | $0.10 | between detected edits; may be investigation |
+| Stall (to review) | main | 27–40 | 14 | $0.07 | between detected edits; may be investigation |
+| Loop: repeating what was already done | main | 83–85 | 3 | $0.02 | only actions already seen in this request |
+| Loop: repeating what was already done | main | 20–26 | 7 | $0.02 | only actions already seen in this request |
+| Loop: repeating what was already done | main | 14–16 | 3 | $0.01 | only actions already seen in this request |
 
 ## cachetools--gpt-oss-120b-1-0--1
 
@@ -151,11 +154,11 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 86–97 | 12 | $0.17 | no new file content, then work resumes; may be legitimate investigation |
-| Stall (to review) | main | 13–44 | 32 | $0.07 | no new file content, then work resumes; may be legitimate investigation |
-| Stall (to review) | main | 57–70 | 14 | $0.07 | no new file content, then work resumes; may be legitimate investigation |
-| Loop: repeating what was already done | main | 50–56 | 7 | $0.02 | each step only repeats commands, reads or writes already made |
-| Loop: repeating what was already done | main | 6–8 | 3 | $0.00 | each step only repeats commands, reads or writes already made |
+| Stall (to review) | main | 86–97 | 12 | $0.17 | between detected edits; may be investigation |
+| Stall (to review) | main | 13–44 | 32 | $0.07 | between detected edits; may be investigation |
+| Stall (to review) | main | 57–70 | 14 | $0.07 | between detected edits; may be investigation |
+| Loop: repeating what was already done | main | 50–56 | 7 | $0.02 | only actions already seen in this request |
+| Loop: repeating what was already done | main | 6–8 | 3 | $0.00 | only actions already seen in this request |
 
 ## cachetools--kimi-k2.5--0
 
@@ -163,9 +166,9 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 59–72 | 14 | $0.46 | no new file content, then work resumes; may be legitimate investigation |
-| Stall (to review) | main | 43–54 | 12 | $0.35 | no new file content, then work resumes; may be legitimate investigation |
-| Dead end: spend after the last file change | main | 74–81 | 8 | $0.29 | no new file content after step 73; the session ends here |
+| Stall (to review) | main | 59–72 | 14 | $0.46 | between detected edits; may be investigation |
+| Stall (to review) | main | 43–54 | 12 | $0.35 | between detected edits; may be investigation |
+| After last detected edit (review) | main | 74–81 | 8 | $0.29 | no further edit detected in this request; review the outcome |
 
 ## cachetools--kimi-k2.5--1
 
@@ -173,8 +176,8 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 22–38 | 17 | $0.57 | no new file content, then work resumes; may be legitimate investigation |
-| Dead end: spend after the last file change | main | 43–47 | 5 | $0.18 | no new file content after step 42; the session ends here |
+| Stall (to review) | main | 22–38 | 17 | $0.57 | between detected edits; may be investigation |
+| After last detected edit (review) | main | 43–47 | 5 | $0.18 | no further edit detected in this request; review the outcome |
 
 ## cachetools--mistral-large-3-675b-instruct--0
 
@@ -194,8 +197,8 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 46–91 | 46 | $1.46 | no new file content after step 45; the session ends here |
-| Stall (to review) | main | 25–35 | 11 | $0.19 | no new file content, then work resumes; may be legitimate investigation |
+| After last detected edit (review) | main | 46–91 | 46 | $1.46 | no further edit detected in this request; review the outcome |
+| Stall (to review) | main | 25–35 | 11 | $0.19 | between detected edits; may be investigation |
 
 ## cachetools--qwen3-coder-next--1
 
@@ -203,8 +206,8 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 88–99 | 12 | $0.35 | no new file content after step 87; the session ends here |
-| Stall (to review) | main | 55–66 | 12 | $0.28 | no new file content, then work resumes; may be legitimate investigation |
+| After last detected edit (review) | main | 88–99 | 12 | $0.35 | no further edit detected in this request; review the outcome |
+| Stall (to review) | main | 55–66 | 12 | $0.28 | between detected edits; may be investigation |
 
 ## cachetools--v3.2--0
 
@@ -218,7 +221,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 49–68 | 20 | $0.56 | no new file content, then work resumes; may be legitimate investigation |
+| Stall (to review) | main | 49–68 | 20 | $0.56 | between detected edits; may be investigation |
 
 ## click--glm-4.7--0
 
@@ -226,8 +229,8 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 56–68 | 13 | $0.37 | no new file content, then work resumes; may be legitimate investigation |
-| Stall (to review) | main | 22–33 | 12 | $0.22 | no new file content, then work resumes; may be legitimate investigation |
+| Stall (to review) | main | 56–68 | 13 | $0.37 | between detected edits; may be investigation |
+| Stall (to review) | main | 22–33 | 12 | $0.22 | between detected edits; may be investigation |
 
 ## click--gpt-oss-120b-1-0--0
 
@@ -235,7 +238,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 61–99 | 39 | $0.43 | no new file content after step 60; the session ends here |
+| After last detected edit (review) | main | 61–99 | 39 | $0.43 | no further edit detected in this request; review the outcome |
 
 ## click--kimi-k2.5--0
 
@@ -243,7 +246,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 10–19 | 10 | $0.23 | no new file content, then work resumes; may be legitimate investigation |
+| Stall (to review) | main | 10–19 | 10 | $0.23 | between detected edits; may be investigation |
 
 ## click--mistral-large-3-675b-instruct--0
 
@@ -251,7 +254,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 60–70 | 11 | $0.33 | no new file content, then work resumes; may be legitimate investigation |
+| Stall (to review) | main | 60–70 | 11 | $0.33 | between detected edits; may be investigation |
 
 ## click--qwen3-coder-next--0
 
@@ -259,8 +262,8 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 51–82 | 32 | $1.07 | no new file content after step 50; the session ends here |
-| Stall (to review) | main | 28–49 | 22 | $0.58 | no new file content, then work resumes; may be legitimate investigation |
+| After last detected edit (review) | main | 51–82 | 32 | $1.07 | no further edit detected in this request; review the outcome |
+| Stall (to review) | main | 28–49 | 22 | $0.58 | between detected edits; may be investigation |
 
 ## click--v3.2--0
 
@@ -274,8 +277,8 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 31–41 | 11 | $0.23 | no new file content, then work resumes; may be legitimate investigation |
-| Dead end: spend after the last file change | main | 84–89 | 6 | $0.19 | no new file content after step 83; the session ends here |
+| Stall (to review) | main | 31–41 | 11 | $0.23 | between detected edits; may be investigation |
+| After last detected edit (review) | main | 84–89 | 6 | $0.19 | no further edit detected in this request; review the outcome |
 
 ## marshmallow--gpt-oss-120b-1-0--0
 
@@ -283,7 +286,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 23–43 | 21 | $0.09 | no new file content after step 22; the session ends here |
+| After last detected edit (review) | main | 23–43 | 21 | $0.09 | no further edit detected in this request; review the outcome |
 
 ## marshmallow--kimi-k2.5--0
 
@@ -291,7 +294,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 52–62 | 11 | $0.48 | no new file content after step 51; the session ends here |
+| After last detected edit (review) | main | 52–62 | 11 | $0.48 | no further edit detected in this request; review the outcome |
 
 ## marshmallow--mistral-large-3-675b-instruct--0
 
@@ -305,7 +308,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 63–74 | 12 | $0.36 | no new file content, then work resumes; may be legitimate investigation |
+| Stall (to review) | main | 63–74 | 12 | $0.36 | between detected edits; may be investigation |
 
 ## marshmallow--v3.2--0
 
@@ -313,7 +316,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 58–70 | 13 | $0.36 | no new file content, then work resumes; may be legitimate investigation |
+| Stall (to review) | main | 58–70 | 13 | $0.36 | between detected edits; may be investigation |
 
 ## simpy--glm-4.7--0
 
@@ -321,7 +324,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 80–84 | 5 | $0.22 | no new file content after step 79; the session ends here |
+| After last detected edit (review) | main | 80–84 | 5 | $0.22 | no further edit detected in this request; review the outcome |
 
 ## simpy--glm-4.7--1
 
@@ -329,9 +332,9 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 56–68 | 13 | $0.36 | no new file content, then work resumes; may be legitimate investigation |
-| Stall (to review) | main | 29–43 | 15 | $0.32 | no new file content, then work resumes; may be legitimate investigation |
-| Dead end: spend after the last file change | main | 86–91 | 6 | $0.21 | no new file content after step 85; the session ends here |
+| Stall (to review) | main | 56–68 | 13 | $0.36 | between detected edits; may be investigation |
+| Stall (to review) | main | 29–43 | 15 | $0.32 | between detected edits; may be investigation |
+| After last detected edit (review) | main | 86–91 | 6 | $0.21 | no further edit detected in this request; review the outcome |
 
 ## simpy--gpt-oss-120b-1-0--0
 
@@ -339,7 +342,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 23–30 | 8 | $0.02 | no new file content after step 22; the session ends here |
+| After last detected edit (review) | main | 23–30 | 8 | $0.02 | no further edit detected in this request; review the outcome |
 
 ## simpy--gpt-oss-120b-1-0--1
 
@@ -353,7 +356,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 51–61 | 11 | $0.44 | no new file content, then work resumes; may be legitimate investigation |
+| Stall (to review) | main | 51–61 | 11 | $0.44 | between detected edits; may be investigation |
 
 ## simpy--kimi-k2.5--1
 
@@ -373,7 +376,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 84–99 | 16 | $0.49 | no new file content after step 83; the session ends here |
+| After last detected edit (review) | main | 84–99 | 16 | $0.49 | no further edit detected in this request; review the outcome |
 
 ## simpy--qwen3-coder-next--1
 
@@ -381,7 +384,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 34–99 | 66 | $1.53 | no new file content after step 33; the session ends here |
+| After last detected edit (review) | main | 34–99 | 66 | $1.53 | no further edit detected in this request; review the outcome |
 
 ## simpy--v3.2--0
 
@@ -389,7 +392,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 11–21 | 11 | $0.07 | no new file content, then work resumes; may be legitimate investigation |
+| Stall (to review) | main | 11–21 | 11 | $0.07 | between detected edits; may be investigation |
 
 ## sqlparse--glm-4.7--0
 
@@ -397,8 +400,8 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 70–80 | 11 | $0.25 | no new file content, then work resumes; may be legitimate investigation |
-| Dead end: spend after the last file change | main | 93–99 | 7 | $0.19 | no new file content after step 92; the session ends here |
+| Stall (to review) | main | 70–80 | 11 | $0.25 | between detected edits; may be investigation |
+| After last detected edit (review) | main | 93–99 | 7 | $0.19 | no further edit detected in this request; review the outcome |
 
 ## sqlparse--gpt-oss-120b-1-0--0
 
@@ -406,7 +409,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Loop: repeating what was already done | main | 43–45 | 3 | $0.01 | each step only repeats commands, reads or writes already made |
+| Loop: repeating what was already done | main | 43–45 | 3 | $0.01 | only actions already seen in this request |
 
 ## sqlparse--gpt-oss-120b-1-0--1
 
@@ -420,8 +423,8 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 66–71 | 6 | $0.25 | no new file content after step 65; the session ends here |
-| Stall (to review) | main | 13–24 | 12 | $0.25 | no new file content, then work resumes; may be legitimate investigation |
+| After last detected edit (review) | main | 66–71 | 6 | $0.25 | no further edit detected in this request; review the outcome |
+| Stall (to review) | main | 13–24 | 12 | $0.25 | between detected edits; may be investigation |
 
 ## sqlparse--mistral-large-3-675b-instruct--0
 
@@ -435,7 +438,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 86–99 | 14 | $0.42 | no new file content after step 85; the session ends here |
+| After last detected edit (review) | main | 86–99 | 14 | $0.42 | no further edit detected in this request; review the outcome |
 
 ## sqlparse--v3.2--0
 
@@ -443,7 +446,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 69–75 | 7 | $0.18 | no new file content after step 68; the session ends here |
+| After last detected edit (review) | main | 69–75 | 7 | $0.18 | no further edit detected in this request; review the outcome |
 
 ## tinydb--glm-4.7--0
 
@@ -451,7 +454,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 58–79 | 22 | $0.68 | no new file content after step 57; the session ends here |
+| After last detected edit (review) | main | 58–79 | 22 | $0.68 | no further edit detected in this request; review the outcome |
 
 ## tinydb--glm-4.7--1
 
@@ -459,8 +462,8 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 36–64 | 29 | $0.70 | no new file content, then work resumes; may be legitimate investigation |
-| Dead end: spend after the last file change | main | 66–78 | 13 | $0.41 | no new file content after step 65; the session ends here |
+| Stall (to review) | main | 36–64 | 29 | $0.70 | between detected edits; may be investigation |
+| After last detected edit (review) | main | 66–78 | 13 | $0.41 | no further edit detected in this request; review the outcome |
 
 ## tinydb--gpt-oss-120b-1-0--0
 
@@ -474,7 +477,13 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 38–97 | 60 | $0.36 | no new file content after step 37; the session ends here |
+| After last detected edit (review) | main | 50–81 | 32 | $0.19 | no further edit detected in this request; review the outcome |
+| After last detected edit (review) | main | 38–46 | 9 | $0.05 | no further edit detected in this request; review the outcome |
+| After last detected edit (review) | main | 93–97 | 5 | $0.03 | no further edit detected in this request; review the outcome |
+| After last detected edit (review) | main | 85–89 | 5 | $0.03 | no further edit detected in this request; review the outcome |
+| Loop: repeating what was already done | main | 90–92 | 3 | $0.02 | only actions already seen in this request |
+| Loop: repeating what was already done | main | 82–84 | 3 | $0.02 | only actions already seen in this request |
+| Loop: repeating what was already done | main | 47–49 | 3 | $0.02 | only actions already seen in this request |
 
 ## tinydb--kimi-k2.5--0
 
@@ -482,7 +491,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 56–77 | 22 | $0.65 | no new file content after step 55; the session ends here |
+| After last detected edit (review) | main | 56–77 | 22 | $0.65 | no further edit detected in this request; review the outcome |
 
 ## tinydb--kimi-k2.5--1
 
@@ -490,8 +499,8 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 45–72 | 28 | $0.81 | no new file content, then work resumes; may be legitimate investigation |
-| Stall (to review) | main | 26–41 | 16 | $0.34 | no new file content, then work resumes; may be legitimate investigation |
+| Stall (to review) | main | 45–72 | 28 | $0.81 | between detected edits; may be investigation |
+| Stall (to review) | main | 26–41 | 16 | $0.34 | between detected edits; may be investigation |
 
 ## tinydb--mistral-large-3-675b-instruct--0
 
@@ -511,7 +520,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 25–99 | 75 | $1.61 | no new file content after step 24; the session ends here |
+| After last detected edit (review) | main | 25–99 | 75 | $1.61 | no further edit detected in this request; review the outcome |
 
 ## tinydb--v3.2--0
 
@@ -519,7 +528,7 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Dead end: spend after the last file change | main | 71–81 | 11 | $0.33 | no new file content after step 70; the session ends here |
+| After last detected edit (review) | main | 71–81 | 11 | $0.33 | no further edit detected in this request; review the outcome |
 
 ## tinydb--v3.2--1
 
@@ -527,6 +536,6 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 47–61 | 15 | $0.42 | no new file content, then work resumes; may be legitimate investigation |
-| Dead end: spend after the last file change | main | 73–79 | 7 | $0.23 | no new file content after step 72; the session ends here |
+| Stall (to review) | main | 47–61 | 15 | $0.42 | between detected edits; may be investigation |
+| After last detected edit (review) | main | 73–79 | 7 | $0.23 | no further edit detected in this request; review the outcome |
 
