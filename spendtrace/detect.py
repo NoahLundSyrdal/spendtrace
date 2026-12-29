@@ -62,7 +62,11 @@ def _retries(steps: list[Step], writes: list[int], minimum: int, threshold: int)
             continue
         if i >= start:
             attempts += 1
-            if local.mark(step)[1]:
+            # A wrapper with no recognized command immediately after waiting
+            # can be polling external state. Keep explicit error evidence below.
+            possible_poll = (i > 0 and steps[i - 1].activity == "monitoring"
+                             and all(a.kind == OTHER for a in step.actions))
+            if local.mark(step)[1] and not possible_poll:
                 repeats.append(i)
 
         # Display flags don't change the query. Keep distinct files, tools and

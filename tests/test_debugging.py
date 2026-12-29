@@ -62,3 +62,15 @@ def test_public_adapter_keeps_costs_and_matches_out_of_order_results():
     assert s.steps[0].in_tokens == 30
     assert [x.failed for x in s.steps] == [False, True]
     assert s.steps[0].repeat_key != s.steps[1].repeat_key
+
+
+def test_opaque_poll_after_wait_preserves_explicit_failure_detection():
+    from spendtrace.model import Action, OTHER
+    session = run(["echo x > file"] + ["sleep 60", "placeholder"] * 5)
+    for step in session.steps[2::2]:
+        step.actions = [Action(OTHER, "exec", "query")]
+        step.repeat_key = "unchanged"
+    assert not [f for f in detect.analyse(session) if f.kind in detect.CONFIRMED]
+    for step in session.steps[2::2]:
+        step.failed = True
+    assert [f.first for f in detect.analyse(session) if f.kind == "retry"] == [4, 6, 8, 10]
