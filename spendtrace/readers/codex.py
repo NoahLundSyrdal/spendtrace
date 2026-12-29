@@ -13,6 +13,7 @@ from pathlib import Path
 from .. import prices
 from ..model import OTHER, RUN, Action, Session, Step, digest, unknown_tool
 from . import shell, wrappers
+from .streams import logical_path, open_log
 from .claude_code import _time
 
 SHELL_TOOLS = {"exec_command", "shell", "local_shell", "container.exec", "shell_command"}
@@ -82,14 +83,39 @@ def _result(value) -> str:
     return _META.sub("", value) if isinstance(value, str) else json.dumps(value, sort_keys=True)
 
 
+def _events(path: Path):
+    # Keep only events used for accounting. A rollout can expand to gigabytes
+    # of assistant text, images, reasoning and repeated context.
+    with open_log(path) as stream:
+        for line in stream:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            kind, p = row.get("type"), row.get("payload")
+            if not isinstance(p, dict):
+                continue
+            if kind == "turn_context":
+                row["payload"] = {"model": p.get("model"), "turn_id": p.get("turn_id")}
+            elif kind == "response_item" and p.get("type") == "message" and p.get("role") == "user":
+                row["payload"] = {"type": "message", "role": "user"}
+            elif kind == "event_msg" and p.get("type") == "user_message":
+                row["payload"] = {"type": "user_message"}
+            elif not (kind == "token_usage_record"
+                      or (kind == "event_msg" and p.get("type") == "token_count")
+                      or (kind == "response_item" and p.get("type") in {
+                          "function_call", "custom_tool_call", "local_shell_call",
+                          "function_call_output", "custom_tool_call_output"})):
+                continue
+            yield row
+
+
 def read(path: Path, price_table=None, **_) -> Session:
     table = price_table or prices.PRICES
-    rows = [json.loads(line) for line in open(path) if line.strip()]
-    records = any(r.get("type") == "token_usage_record" for r in rows)
     # Results usually arrive after the usage row. Join by call id, never by proximity.
     results = {}
-    for row in rows:
-        p = row.get("payload")
+    rows = []
+    for row in _events(path):
+        p = row["payload"]
         if (row.get("type") == "response_item" and isinstance(p, dict) and p.get("call_id")
                 and p.get("type") in {"function_call_output", "custom_tool_call_output"}):
             text = _result(p.get("output"))
@@ -98,6 +124,9 @@ def read(path: Path, price_table=None, **_) -> Session:
                 bool(re.match(r"Process exited with code [1-9]\d*\b", text.strip())),
                 unknown_tool(text),
             )
+        else:
+            rows.append(row)
+    records = any(r.get("type") == "token_usage_record" for r in rows)
     failures = []
     fingerprints = []
     steps: list[Step] = []
@@ -160,4 +189,4 @@ def read(path: Path, price_table=None, **_) -> Session:
         step.usd = prices.cost(table, model, step.in_tokens, step.out_tokens, step.cache_read_tokens, step.cache_write_tokens)
         steps.append(step)
         pending = []
-    return Session(path.stem, steps)
+    return Session(logical_path(path).stem, steps)

@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import __version__, detect, guard, html, outcomes, prices, readers, report
 from .model import Session
+from .readers.streams import logical_path
 
 
 def default_dirs() -> list[Path]:
@@ -25,22 +26,36 @@ def default_dirs() -> list[Path]:
 def _load(args) -> list[Session]:
     """Explicit files must parse. In a directory, files that are not a known log format are skipped."""
     table = prices.load(args.prices)
-    found: list[tuple[Path, bool]] = []
+    found: dict[Path, tuple[Path, bool]] = {}
     for a in args.logs:
         p = Path(a)
-        found += [(f, False) for f in sorted(p.rglob("*.jsonl"))] if p.is_dir() else [(p, True)]
+        explicit = not p.is_dir()
+        paths = [p] if explicit else sorted(f for f in p.rglob("*.jsonl*")
+                                           if f.name.endswith((".jsonl", ".jsonl.zst")) and f.is_file())
+        for path in paths:
+            key = logical_path(path.absolute())
+            previous = found.get(key)
+            if previous is None or path.suffix != ".zst":
+                found[key] = (path, explicit or bool(previous and previous[1]))
     days = getattr(args, "days", None)
     now = time.time()
     cutoff = now - (days or 0) * 86400
     sessions = []
-    for path, explicit in found:
+    for path, explicit in found.values():
+        fmt = args.format
         try:
-            fmt = args.format or readers.sniff(path)
-        except (ValueError, OSError):  # not a log, or not JSON at all
+            fmt = fmt or readers.sniff(path)
+            if path.suffix == ".zst" and fmt != "codex":
+                raise ValueError("only compressed Codex logs are supported")
+            s = readers.READERS[fmt].read(path, price_table=table, ledger=args.ledger, model=args.model)
+        except (ValueError, OSError) as exc:
             if explicit:
                 raise
+            if path.suffix == ".zst":
+                print(f"Skipping {path}: {exc}", file=sys.stderr)
+            elif fmt:
+                raise
             continue
-        s = readers.READERS[fmt].read(path, price_table=table, ledger=args.ledger, model=args.model)
         if days:
             # Keep original indexes so outcome checkpoints still refer to the same calls.
             mtime = path.stat().st_mtime
@@ -69,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
                        ("convert", "rewrite logs in spendtrace's own step format")):
         p = sub.add_parser(name, help=text)
         p.add_argument("logs", nargs="*" if name != "convert" else "+",
-                       help="log files, or directories searched for *.jsonl (default: Claude Code and Codex sessions)")
+                       help="log files, or directories searched for *.jsonl and *.jsonl.zst (default: Claude Code and Codex sessions)")
         p.add_argument("--format", choices=sorted(readers.READERS))
         p.add_argument("--prices", help="JSON file of USD per million tokens by model")
         p.add_argument("--ledger", help="rounds format: JSONL of priced calls (t, model, in, out, usd)")
@@ -92,6 +107,8 @@ def main(argv: list[str] | None = None) -> int:
     pl.add_argument("--repeats", type=int, default=4, help="stop after this many repeat steps in a row (0: off)")
     sub.choices["convert"].add_argument("--out", required=True, help="directory for <session>.steps.jsonl files")
     args = ap.parse_args(argv)
+    if args.cmd == "convert":
+        args.days = None
 
     if not args.logs:
         args.logs = [str(d) for d in default_dirs()]
@@ -101,7 +118,10 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         args.days = args.days if args.days is not None else 30
         print(f"Reading {' and '.join(args.logs)}, last {args.days} days.", file=sys.stderr)
-    sessions = _load(args)
+    try:
+        sessions = _load(args)
+    except (ValueError, OSError) as exc:
+        ap.error(str(exc))
     if not sessions:
         print("No model calls found in " + ", ".join(args.logs) + (f" in the last {args.days} days (try --days 365)" if args.days else ""),
               file=sys.stderr)

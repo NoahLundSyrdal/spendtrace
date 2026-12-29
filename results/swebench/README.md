@@ -1,6 +1,6 @@
 # SWE-bench Verified
 
-Spendtrace 0.2.6 analyzed the public [Claude Sonnet 4.5 high run](https://github.com/SWE-bench/experiments/tree/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20260217_mini-v2.0.0_claude-4-5-sonnet-high) from mini-SWE-agent 2.0.0. The 500 tasks cover 12 open-source projects. These were benchmark runs, independent of the projects' maintainers.
+Spendtrace 0.2.7 analyzed the public [Claude Sonnet 4.5 high run](https://github.com/SWE-bench/experiments/tree/40f164d5b8f1d249bf95a6df8b74b577fd8e519d/evaluation/verified/20260217_mini-v2.0.0_claude-4-5-sonnet-high) from mini-SWE-agent 2.0.0. The 500 tasks cover 12 open-source projects. These were benchmark runs, independent of the projects' maintainers.
 
 [Project totals](projects.csv) · [All 500 tasks](tasks.csv)
 
@@ -28,7 +28,7 @@ Use Python 3.10+ and curl. The download is about 300 MB. This runs offline analy
 
 ```sh
 python3 -m venv build/venv-swe
-build/venv-swe/bin/python -m pip install spendtrace-cli==0.2.6
+build/venv-swe/bin/python -m pip install spendtrace-cli==0.2.7
 root="$PWD"
 mkdir -p build/swebench
 cd build/swebench

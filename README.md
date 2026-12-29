@@ -2,8 +2,7 @@
 
 Spendtrace reads local Claude Code and Codex logs and estimates API list costs.
 It flags possible repeated work, separates monitoring and validation, and starts a
-fresh analysis when you ask for a follow-up. It has no dependencies and makes no
-network calls. Subscription bills and actual savings can differ from these estimates.
+fresh analysis when you ask for a follow-up. Analysis runs locally without network calls. Subscription bills and actual savings can differ from these estimates.
 
 ## Quickstart
 
@@ -20,6 +19,13 @@ With no arguments it reads `~/.claude/projects`, `~/.codex/sessions` and
 `~/.codex/archived_sessions`. It counts calls in the last 30 days using each call's timestamp.
 Only undated calls fall back to the file modification time. Use `--days 0` for all history.
 Explicit paths default to all history unless you specify `--days`.
+
+Codex `.jsonl.zst` logs are read directly in both session folders and when named
+explicitly. Python 3.14+ uses the standard library. Pip installs `backports.zstd`
+on Python 3.10–3.13. No external decompressor or temporary log copy is needed.
+If a plain file and its compressed copy share a path apart from `.zst`, directory
+scans prefer the plain file. A damaged archive produces a warning during a scan
+and an error if explicitly requested.
 
 It prints a report like this (from `examples/`, one agent rebuilding a library in 225 calls):
 
@@ -146,7 +152,10 @@ A retry finding needs at least three failed attempts at the same command or fail
 tool type. It excludes the first failure. Before a later edit, failures must be
 consecutive. After the last edit, three repeats among at least five tool calls
 also qualify even when separated by other work. Only the repeated calls count.
-Recognized checks, waits and follow-up starts are excluded.
+Recognized checks, waits and follow-up starts are excluded. An opaque tool call
+immediately after waiting may be polling an external service such as AWS.
+It does not count toward interrupted retries based only on repetition. Explicit
+failures still count.
 
 When a tool is explicitly unavailable after the last edit or in a request with
 no edits, changing its arguments still counts as a retry. For failed single-file
@@ -176,7 +185,7 @@ may produce identical output, and a changing timestamp may hide a repeated check
 | `steps` | spendtrace's own: one step per line, see `spendtrace/model.py` | tested |
 | `rounds` | traces with one JSON reply per call (`files`, `check`, `done`) plus a ledger of priced calls | tested on 110 real single-agent sessions |
 | `claude-code` | Claude Code session transcripts, `~/.claude/projects` | tested on a hand-made sample and on real transcripts that hold only client error rows; not yet on a real priced session |
-| `codex` | Codex CLI rollout files, `~/.codex/sessions` | tested on two real sessions from Codex CLI 0.179 |
+| `codex` | Codex CLI rollout files, plain or Zstandard compressed | tested on two real sessions from Codex CLI 0.179 |
 
 Claude Code's `Bash` tool and Codex's shell tool change files through commands. `apply_patch`,
 output redirects, `tee` and `sed -i` are counted as file writes; a script or formatter that changes
@@ -228,7 +237,8 @@ scripts/check.sh
 ```
 
 It runs the tests, builds the wheel, installs it in a fresh environment and runs the installed
-command on a sample log. `python3 -m pytest -q` runs the tests alone.
+command on a sample log. Install the checkout with `python3 -m pip install -e . pytest`
+before running `python3 -m pytest -q` directly.
 
 ## License
 

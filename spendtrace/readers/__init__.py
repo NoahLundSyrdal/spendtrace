@@ -5,13 +5,14 @@ import json
 from pathlib import Path
 
 from ..model import Session
+from .streams import open_log
 from . import claude_code, codex, rounds, steps
 
 READERS = {"steps": steps, "claude-code": claude_code, "codex": codex, "rounds": rounds}
 
 
 def sniff(path: Path) -> str:
-    with open(path) as f:
+    with open_log(path) as f:
         for line in f:
             if not line.strip():
                 continue
