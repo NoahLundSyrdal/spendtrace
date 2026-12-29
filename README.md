@@ -59,7 +59,7 @@ hidden tests were run after every model call, so each step has a score the agent
 - **34% of spend ($24.65) came after the session had reached its best score.** 18 of the 52
   sessions ended below their own best.
 - **The log-only detector flags $1.16 and puts $11.91 in review.** Of the flagged spend,
-  $1.04 came after the best score (89.6% precision, 4.2% recall). This misses most spending
+  $1.04 came after the best score (90.3% precision, 4.2% recall). This misses most spending
   after the best score. The score is a proxy for progress and can miss useful checks.
 - **Stopping after 12 steps without new file content** would have saved 15% of spend
   and lowered the mean score from 49.2% to 48.0%. At 16 steps the savings fall to 7%
