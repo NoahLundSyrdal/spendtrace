@@ -27,6 +27,10 @@ _VALIDATE = re.compile(
     r"mypy|pyright|ruff check|eslint|tsc --noEmit|go (?:test|vet)|cargo (?:test|check|clippy)|"
     r"(?:npm|pnpm|bun|yarn)(?: run)? (?:test|lint|typecheck|check|build)|make (?:test|check)|"
     r"git diff --check|gh pr checks|(?:\./)?scripts/check\.sh)\b")
+_PYTHON_CHECK = re.compile(
+    r"^(?:(?:uv run|poetry run|timeout \d+[smhd]?)\s+)*(?:[\w./-]+/)?python[\d.]*\s+"
+    r"(?:[\w./-]+/)?(?:runtests|run_tests|test|test_[\w.-]+|[\w.-]+_test)\.py(?=\s|$)"
+)
 _MONITOR = re.compile(
     r"^(?:sleep|wait|watch|tail|ps|pgrep|squeue|nvidia-smi|gh run (?:list|view|watch)|"
     r"kubectl (?:get|logs|rollout status)|docker (?:ps|logs)|git status)\b")
@@ -38,7 +42,7 @@ def _purpose(text: str) -> str:
         cmd = re.sub(r"^(?:[A-Za-z_]\w*=\S+\s+)+", "", part.strip())
         if not cmd or cmd.startswith(("cd ", "export ", "set -", "#")):
             continue
-        if _VALIDATE.match(cmd):
+        if _VALIDATE.match(cmd) or _PYTHON_CHECK.match(cmd):
             kinds.add("validation")
         elif _MONITOR.match(cmd):
             kinds.add("monitoring")

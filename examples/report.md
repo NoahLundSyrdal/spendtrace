@@ -1,12 +1,12 @@
 # spendtrace report
 
-**$3.14 of $36.44 (9%) flagged for possible waste**, across 2 session(s).
+**$2.87 of $36.44 (8%) flagged for possible waste**, across 2 session(s).
 
-Review $6.11 · Monitoring $0.00 · Validation $0.00 · Follow-up starts outside checks and waits $0.00
+Review $6.72 · Monitoring $0.00 · Validation $0.00 · Follow-up starts outside checks and waits $0.00
 
 | Session | Spend | Flagged | Share | Steps | To review |
 |---|---:|---:|---:|---:|---:|
-| networkx-single-rounds-1-120.steps | $20.25 | $1.93 | 10% | 14 of 120 | $0.79 |
+| networkx-single-rounds-1-120.steps | $20.25 | $1.66 | 8% | 12 of 120 | $1.39 |
 | networkx-single-rounds-121-225.steps | $16.19 | $1.21 | 7% | 9 of 105 | $5.32 |
 
 ## networkx-single-rounds-1-120.steps
@@ -15,10 +15,11 @@ Review $6.11 · Monitoring $0.00 · Validation $0.00 · Follow-up starts outside
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Loop: repeating what was already done | agent-1 | 61–65 | 5 | $0.69 | only actions already seen in this request |
-| Loop: repeating what was already done | agent-1 | 109–111 | 3 | $0.42 | only actions already seen in this request |
+| After last detected edit (review) | agent-1 | 106–109 | 4 | $0.61 | no further edit detected in this request; review the outcome |
+| Loop: repeating what was already done | agent-1 | 62–65 | 4 | $0.55 | only actions already seen in this request |
 | Loop: repeating what was already done | agent-1 | 69–71 | 3 | $0.41 | only actions already seen in this request |
 | After last detected edit (review) | agent-1 | 118–119 | 2 | $0.32 | no further edit detected in this request; review the outcome |
+| Repeated actions or tool failures | agent-1 | 110–111 | 2 | $0.29 | repeated actions after the last edit or repeated tool failures |
 | After last detected edit (review) | agent-1 | 114–114 | 1 | $0.16 | no further edit detected in this request; review the outcome |
 | After last detected edit (review) | agent-1 | 112–112 | 1 | $0.15 | no further edit detected in this request; review the outcome |
 | After last detected edit (review) | agent-1 | 116–116 | 1 | $0.15 | no further edit detected in this request; review the outcome |

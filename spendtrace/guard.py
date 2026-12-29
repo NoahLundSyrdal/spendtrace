@@ -16,24 +16,33 @@ from .model import WRITE, Session, Step
 
 
 class Marker:
-    """Per agent: did this step write file content not written before, and did it only repeat earlier actions?"""
+    """Per agent: track repeats within the current file state."""
 
     def __init__(self) -> None:
-        self.responses: set[tuple[str, str]] = set()
+        self.responses: dict[str, set[str]] = defaultdict(set)
+        self.files: dict[str, dict[str, str]] = defaultdict(dict)
         self.seen: dict[str, set[tuple]] = defaultdict(set)
 
     def mark(self, step: Step) -> tuple[bool, bool]:
         if step.follow_up:
             self.seen.clear()
             self.responses.clear()
+            self.files.clear()
         seen = self.seen[step.agent]
         sigs = [(a.kind, a.target, a.digest, step.failed) for a in step.actions]
-        progress = not step.failed and any(sig[0] == WRITE and sig not in seen for sig in sigs)
+        files = self.files[step.agent]
+        responses = self.responses[step.agent]
+        writes = {a.target: a.digest for a in step.actions if a.kind == WRITE and not step.failed}
+        progress = any(files.get(path) != body for path, body in writes.items())
+        if progress:
+            # Rechecking a result after an edit (including a revert) can be useful.
+            files.update(writes)
+            seen.clear()
+            responses.clear()
         repeat = bool(sigs) and all(sig in seen for sig in sigs)
         if step.repeat_key:
-            response = (step.agent, step.repeat_key)
-            repeat = repeat and response in self.responses
-            self.responses.add(response)
+            repeat = repeat and step.repeat_key in responses
+            responses.add(step.repeat_key)
         seen.update(sigs)
         return progress, repeat
 

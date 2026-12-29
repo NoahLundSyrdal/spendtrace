@@ -24,13 +24,13 @@ Explicit paths default to all history unless you specify `--days`.
 It prints a report like this (from `examples/`, one agent rebuilding a library in 225 calls):
 
 ```
-**$3.14 of $36.44 (9%) flagged for possible waste**, across 2 session(s).
+**$2.87 of $36.44 (8%) flagged for possible waste**, across 2 session(s).
 
-Review $6.11 · Monitoring $0.00 · Validation $0.00 · Follow-up starts outside checks and waits $0.00
+Review $6.72 · Monitoring $0.00 · Validation $0.00 · Follow-up starts outside checks and waits $0.00
 
 | Session | Spend | Flagged | Share | Steps | To review |
 |---|---:|---:|---:|---:|---:|
-| networkx-single-rounds-1-120.steps | $20.25 | $1.93 | 10% | 14 of 120 | $0.79 |
+| networkx-single-rounds-1-120.steps | $20.25 | $1.66 | 8% | 12 of 120 | $1.39 |
 | networkx-single-rounds-121-225.steps | $16.19 | $1.21 | 7% | 9 of 105 | $5.32 |
 ```
 
@@ -58,7 +58,7 @@ hidden tests were run after every model call, so each step has a score the agent
 
 - **34% of spend ($24.65) came after the session had reached its best score.** 18 of the 52
   sessions ended below their own best.
-- **The log-only detector flags $1.16 and puts $11.92 in review.** Of the flagged spend,
+- **The log-only detector flags $1.16 and puts $11.91 in review.** Of the flagged spend,
   $1.04 came after the best score (89.6% precision, 4.2% recall). This misses most spending
   after the best score. The score is a proxy for progress and can miss useful checks.
 - **Stopping after 12 steps without new file content** would have saved 15% of spend
@@ -89,6 +89,14 @@ even when the agent could not have known it was done. Full tables: `results/meas
 To rerun: `python bench/run.py --models <bedrock ids> --limit <usd>` builds the tasks from local
 checkouts of the libraries (see `bench/tasks.py`; needs `bwrap`, `boto3` and AWS credentials), runs
 the sessions and scores every step. `python bench/measure.py results/sessions` prints the tables.
+
+## SWE-bench Verified
+
+The [second benchmark](https://github.com/NoahLundSyrdal/spendtrace/tree/main/results/swebench)
+covers 500 Claude Sonnet 4.5 runs on Django, Requests, pytest and nine other projects.
+Spendtrace matched all $328.95 in recorded costs. It identified $37.38 of validation,
+put $24.73 in review and flagged $0.00. Final task results alone cannot tell us how
+much spending was avoidable. The linked report includes per-task data and rerun instructions.
 
 ## Outcomes
 
@@ -153,6 +161,10 @@ Every call belongs to at most one finding. JSON reports separate `monitoring_usd
 figure for follow-ups covers only the first response outside those two categories.
 Older converted logs may lack these signals. Rerun against the original logs for best results.
 
+A changed file or a revert resets repeat history for that agent. Rewriting the same
+content still counts as a repeat. Direct Python test scripts such as `python test_api.py`
+and `python tests/runtests.py` count as validation.
+
 Ordinary Codex repeats require matching tool arguments and, when recorded, matching results
 after removing timing and chunk metadata. Recognition is heuristic. A useful retry
 may produce identical output, and a changing timestamp may hide a repeated check.
@@ -197,7 +209,7 @@ The most specific match wins. Unlisted models appear in the report with zero cos
 ## Example
 
 `examples/` holds one agent rebuilding a 111,000-line library in 225 calls for $36.44, as two log
-files. The sample report in `examples/report.md` flags $3.14 (9%) and lists $6.11 for review.
+files. The sample report in `examples/report.md` flags $2.87 (8%) and lists $6.72 for review.
 
 ## What it cannot see
 

@@ -16,12 +16,12 @@ Log-only findings flag $1.16. $1.04 of that is after the best score: precision 9
 |---|---:|---:|---:|---:|---:|---:|
 | marked finished only | 0 | $0.00 | 0% | 0 | 49.2% | 49.2% |
 | 5 steps without new file content | 37 | $37.36 | 52% | 26 | 49.2% | 41.2% |
-| 8 steps without new file content | 28 | $26.84 | 37% | 19 | 49.2% | 44.8% |
-| 12 steps without new file content | 16 | $11.03 | 15% | 8 | 49.2% | 48.0% |
-| 16 steps without new file content | 9 | $5.30 | 7% | 5 | 49.2% | 48.2% |
+| 8 steps without new file content | 28 | $26.82 | 37% | 19 | 49.2% | 44.8% |
+| 12 steps without new file content | 16 | $11.01 | 15% | 8 | 49.2% | 48.0% |
+| 16 steps without new file content | 9 | $5.28 | 7% | 5 | 49.2% | 48.2% |
 | 20 steps without new file content | 5 | $3.24 | 4% | 2 | 49.2% | 48.3% |
 | 30 steps without new file content | 4 | $0.81 | 1% | 1 | 49.2% | 48.4% |
-| 2 repeat steps in a row | 10 | $3.94 | 5% | 5 | 49.2% | 46.7% |
-| 3 repeat steps in a row | 4 | $1.40 | 2% | 2 | 49.2% | 48.1% |
-| 4 repeat steps in a row | 2 | $0.94 | 1% | 2 | 49.2% | 49.0% |
+| 2 repeat steps in a row | 7 | $1.93 | 3% | 2 | 49.2% | 48.1% |
+| 3 repeat steps in a row | 4 | $1.37 | 2% | 2 | 49.2% | 48.3% |
+| 4 repeat steps in a row | 2 | $0.93 | 1% | 2 | 49.2% | 49.0% |
 | ceiling: stop at the best score (needs the score) | 52 | $24.65 | 34% | 0 | | |

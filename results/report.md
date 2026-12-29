@@ -2,19 +2,19 @@
 
 **$1.16 of $72.09 (2%) flagged for possible waste**, across 52 session(s).
 
-Review $11.92 · Monitoring $0.06 · Validation $11.46 · Follow-up starts outside checks and waits $0.00
+Review $11.91 · Monitoring $0.06 · Validation $11.57 · Follow-up starts outside checks and waits $0.00
 
 | Session | Spend | Flagged | Share | Steps | To review |
 |---|---:|---:|---:|---:|---:|
 | tinydb--gpt-oss-120b-1-0--1 | $0.46 | $0.31 | 67% | 52 of 98 | $0.05 |
 | click--gpt-oss-120b-1-0--0 | $0.75 | $0.29 | 38% | 26 of 100 | $0.14 |
-| cachetools--gpt-oss-120b-1-0--0 | $0.55 | $0.22 | 40% | 37 of 100 | $0.17 |
+| cachetools--gpt-oss-120b-1-0--0 | $0.55 | $0.22 | 39% | 35 of 100 | $0.18 |
 | sqlparse--gpt-oss-120b-1-0--0 | $0.14 | $0.07 | 54% | 25 of 55 | $0.00 |
 | marshmallow--gpt-oss-120b-1-0--0 | $0.13 | $0.06 | 48% | 15 of 44 | $0.02 |
 | click--mistral-large-3-675b-instruct--0 | $2.03 | $0.06 | 3% | 2 of 88 | $0.00 |
 | sqlparse--gpt-oss-120b-1-0--1 | $0.08 | $0.05 | 68% | 27 of 48 | $0.00 |
 | marshmallow--mistral-large-3-675b-instruct--0 | $0.25 | $0.04 | 16% | 3 of 22 | $0.00 |
-| cachetools--gpt-oss-120b-1-0--1 | $0.56 | $0.04 | 7% | 15 of 100 | $0.31 |
+| cachetools--gpt-oss-120b-1-0--1 | $0.56 | $0.03 | 6% | 14 of 100 | $0.31 |
 | simpy--gpt-oss-120b-1-0--0 | $0.05 | $0.02 | 30% | 7 of 31 | $0.01 |
 | simpy--mistral-large-3-675b-instruct--0 | $2.04 | $0.00 | 0% | 0 of 83 | $0.00 |
 | click--kimi-k2.5--0 | $2.04 | $0.00 | 0% | 0 of 58 | $0.23 |
@@ -38,7 +38,7 @@ Review $11.92 · Monitoring $0.06 · Validation $11.46 · Follow-up starts outsi
 | cachetools--qwen3-coder-next--1 | $1.83 | $0.00 | 0% | 0 of 100 | $0.35 |
 | simpy--qwen3-coder-next--1 | $1.80 | $0.00 | 0% | 0 of 100 | $0.18 |
 | sqlparse--qwen3-coder-next--0 | $1.76 | $0.00 | 0% | 0 of 100 | $0.39 |
-| tinydb--qwen3-coder-next--1 | $1.76 | $0.00 | 0% | 0 of 100 | $0.36 |
+| tinydb--qwen3-coder-next--1 | $1.76 | $0.00 | 0% | 0 of 100 | $0.34 |
 | marshmallow--v3.2--0 | $1.72 | $0.00 | 0% | 0 of 84 | $0.00 |
 | sqlparse--glm-4.7--0 | $1.72 | $0.00 | 0% | 0 of 100 | $0.13 |
 | cachetools--glm-4.7--1 | $1.68 | $0.00 | 0% | 0 of 100 | $0.70 |
@@ -162,18 +162,16 @@ In the 52 with a score per step, **$24.65 of $72.09 (34%) was spent after the be
 | Stall (to review) | main | 62–74 | 13 | $0.10 | between detected edits; may be investigation |
 | Repeated actions or tool failures | main | 89–99 | 11 | $0.09 | repeated actions after the last edit or repeated tool failures |
 | Stall (to review) | main | 28–40 | 13 | $0.06 | between detected edits; may be investigation |
+| Repeated actions or tool failures | main | 81–86 | 6 | $0.05 | repeated actions after the last edit or repeated tool failures |
 | Repeated actions or tool failures | main | 43–47 | 5 | $0.03 | repeated actions after the last edit or repeated tool failures |
-| Loop: repeating what was already done | main | 83–85 | 3 | $0.02 | only actions already seen in this request |
-| Loop: repeating what was already done | main | 20–26 | 7 | $0.02 | only actions already seen in this request |
-| Repeated actions or tool failures | main | 81–82 | 2 | $0.02 | repeated actions after the last edit or repeated tool failures |
+| Loop: repeating what was already done | main | 21–26 | 6 | $0.02 | only actions already seen in this request |
 | Repeated actions or tool failures | main | 77–78 | 2 | $0.01 | repeated actions after the last edit or repeated tool failures |
 | Repeated actions or tool failures | main | 50–51 | 2 | $0.01 | repeated actions after the last edit or repeated tool failures |
 | After last detected edit (review) | main | 88–88 | 1 | $0.01 | no further edit detected in this request; review the outcome |
-| Loop: repeating what was already done | main | 14–16 | 3 | $0.01 | only actions already seen in this request |
-| Repeated actions or tool failures | main | 86–86 | 1 | $0.01 | repeated actions after the last edit or repeated tool failures |
+| Repeated actions or tool failures | main | 13–15 | 3 | $0.01 | repeated actions after the last edit or repeated tool failures |
 | Validation | main | 87–87 | 1 | $0.01 | running a test, build or verification command |
+| After last detected edit (review) | main | 80–80 | 1 | $0.01 | no further edit detected in this request; review the outcome |
 | Validation | main | 27–27 | 1 | $0.00 | running a test, build or verification command |
-| Repeated actions or tool failures | main | 13–13 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |
 
 ## cachetools--gpt-oss-120b-1-0--1
 
@@ -184,10 +182,11 @@ In the 52 with a score per step, **$24.65 of $72.09 (34%) was spent after the be
 | Stall (to review) | main | 86–97 | 12 | $0.17 | between detected edits; may be investigation |
 | Stall (to review) | main | 13–44 | 32 | $0.07 | between detected edits; may be investigation |
 | Stall (to review) | main | 60–70 | 11 | $0.06 | between detected edits; may be investigation |
-| Loop: repeating what was already done | main | 50–56 | 7 | $0.02 | only actions already seen in this request |
+| Loop: repeating what was already done | main | 52–56 | 5 | $0.02 | only actions already seen in this request |
 | Repeated actions or tool failures | main | 57–58 | 2 | $0.01 | repeated actions after the last edit or repeated tool failures |
 | Repeated actions or tool failures | main | 47–48 | 2 | $0.01 | repeated actions after the last edit or repeated tool failures |
 | Validation | main | 59–59 | 1 | $0.00 | running a test, build or verification command |
+| Repeated actions or tool failures | main | 51–51 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |
 | Loop: repeating what was already done | main | 6–8 | 3 | $0.00 | only actions already seen in this request |
 | Repeated actions or tool failures | main | 5–5 | 1 | $0.00 | repeated actions after the last edit or repeated tool failures |
 
@@ -982,12 +981,15 @@ Nothing found.
 
 | Finding | Agent | Steps | Calls | Spend | Why |
 |---|---|---|---:|---:|---|
-| Stall (to review) | main | 41–59 | 19 | $0.36 | between detected edits; may be investigation |
+| Stall (to review) | main | 42–59 | 18 | $0.34 | between detected edits; may be investigation |
+| Validation | main | 76–77 | 2 | $0.05 | running a test, build or verification command |
+| Validation | main | 62–63 | 2 | $0.04 | running a test, build or verification command |
 | Validation | main | 93–93 | 1 | $0.03 | running a test, build or verification command |
 | Validation | main | 91–91 | 1 | $0.03 | running a test, build or verification command |
+| Validation | main | 88–88 | 1 | $0.03 | running a test, build or verification command |
 | Validation | main | 25–26 | 2 | $0.02 | running a test, build or verification command |
-| Validation | main | 77–77 | 1 | $0.02 | running a test, build or verification command |
-| Validation | main | 63–63 | 1 | $0.02 | running a test, build or verification command |
+| Validation | main | 70–70 | 1 | $0.02 | running a test, build or verification command |
+| Validation | main | 41–41 | 1 | $0.02 | running a test, build or verification command |
 | Validation | main | 39–39 | 1 | $0.02 | running a test, build or verification command |
 | Monitoring | main | 36–36 | 1 | $0.02 | waiting for a job or checking status |
 | Monitoring | main | 32–32 | 1 | $0.02 | waiting for a job or checking status |
